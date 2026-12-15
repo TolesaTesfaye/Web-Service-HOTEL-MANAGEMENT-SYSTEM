@@ -1,10 +1,19 @@
 <?php
+/**
+ * LUXESTAY User Management
+ * Admin user management page
+ */
+
 require_once '../includes/functions.php';
 require_once '../classes/User.php';
 requireRole('admin');
 
 $user = new User();
 $currentUser = getCurrentUser();
+
+// Page configuration
+$pageTitle = 'User Management';
+$pageDescription = 'Manage system users';
 
 // Handle user actions
 $message = '';
@@ -19,13 +28,33 @@ if ($flash) {
 
 // Get all users
 $allUsers = $user->getAllUsers();
+
+// Include LUXESTAY layout components
+include_once '../components/layout/admin-header.php';
+include_once '../components/layout/admin-sidebar.php';
+include_once '../components/layout/admin-topbar.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Management - Admin Panel</title>
+
+<!-- Main Content -->
+<main class="main-content">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">User Management</h1>
+            <p class="page-subtitle">Manage all system users</p>
+        </div>
+        <div class="page-actions">
+            <a href="user-create.php" class="btn btn-primary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Create New User
+            </a>
+        </div>
+    </div>
+
+    <!-- Legacy inline styles for tables (to be removed in Phase 3) -->
     <style>
         * {
             margin: 0;
@@ -246,42 +275,20 @@ $allUsers = $user->getAllUsers();
             gap: 10px;
         }
     </style>
-</head>
-<body>
-    <div class="header">
-        <div class="header-content">
-            <h1>👥 User Management</h1>
-            <div class="user-info">
-                <span><?php echo htmlspecialchars($currentUser['full_name']); ?></span>
-                <a href="../auth/logout.php" class="btn btn-logout">Logout</a>
-            </div>
-        </div>
-    </div>
     
-    <div class="container">
-        <div class="nav-menu">
-            <ul>
-                <li><a href="dashboard.php">Dashboard</a></li>
-                <li><a href="users.php" class="active">User Management</a></li>
-                <li><a href="hotels.php">Hotel Management</a></li>
-                <li><a href="bookings.php">All Bookings</a></li>
-                <li><a href="activity-logs.php">Activity Logs</a></li>
-                <li><a href="../index.php">← Back to Home</a></li>
-            </ul>
+    <!-- Alert Messages -->
+    <?php if ($message): ?>
+        <div class="alert alert-<?php echo $messageType; ?>" style="margin-bottom: 20px; padding: 15px; border-radius: 8px;">
+            <?php echo htmlspecialchars($message); ?>
         </div>
-        
-        <div class="card">
-            <div class="card-header">
-                <h2>All Users (<?php echo count($allUsers); ?>)</h2>
-                <a href="user-create.php" class="btn btn-primary">+ Create New User</a>
-            </div>
-            
-            <?php if ($message): ?>
-                <div class="alert alert-<?php echo $messageType; ?>">
-                    <?php echo htmlspecialchars($message); ?>
-                </div>
-            <?php endif; ?>
-            
+    <?php endif; ?>
+    
+    <!-- Users Card -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">All Users (<?php echo count($allUsers); ?>)</h2>
+        </div>
+        <div class="card-body">
             <?php if (count($allUsers) > 0): ?>
                 <table class="table">
                     <thead>
@@ -326,9 +333,14 @@ $allUsers = $user->getAllUsers();
                     </tbody>
                 </table>
             <?php else: ?>
-                <p>No users found.</p>
+                <div class="empty-state">
+                    <p>No users found.</p>
+                </div>
             <?php endif; ?>
         </div>
     </div>
-</body>
-</html>
+</main>
+
+<?php 
+include_once '../components/layout/admin-footer.php';
+?>

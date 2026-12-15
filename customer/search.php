@@ -374,7 +374,7 @@ if (!empty($city) && !empty($checkIn) && !empty($checkOut)) {
                 <div class="hotel-grid">
                     <?php foreach ($hotels as $hotel): ?>
                         <div class="hotel-card">
-                            <h3><?php echo htmlspecialchars($hotel['name']); ?></h3>
+                            <h3><?php echo htmlspecialchars($hotel['hotel_name']); ?></h3>
                             <div class="hotel-location">
                                 📍 <?php echo htmlspecialchars($hotel['city']); ?>, <?php echo htmlspecialchars($hotel['address']); ?>
                             </div>

@@ -1,0 +1,217 @@
+/**
+ * LUXESTAY Design System - Toast Notifications
+ * Non-intrusive notification system
+ */
+
+/* ============================================
+   TOAST CONTAINER
+   ============================================ */
+.toast-container {
+    position: fixed;
+    top: calc(var(--topbar-height) + var(--space-4));
+    right: var(--space-4);
+    z-index: var(--z-tooltip);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 400px;
+    pointer-events: none;
+}
+
+/* ============================================
+   TOAST
+   ============================================ */
+.toast {
+    background-color: var(--bg-white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    padding: var(--space-4);
+    display: flex;
+    align-items: start;
+    gap: var(--space-3);
+    min-width: 300px;
+    border-left: 4px solid var(--border-color);
+    animation: toastSlideIn var(--transition-normal);
+    pointer-events: all;
+    position: relative;
+    overflow: hidden;
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.toast.closing {
+    animation: toastSlideOut var(--transition-normal);
+}
+
+@keyframes toastSlideOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+/* ============================================
+   TOAST VARIANTS
+   ============================================ */
+.toast-success {
+    border-left-color: var(--success);
+}
+
+.toast-error {
+    border-left-color: var(--error);
+}
+
+.toast-warning {
+    border-left-color: var(--warning);
+}
+
+.toast-info {
+    border-left-color: var(--info);
+}
+
+/* ============================================
+   TOAST ICON
+   ============================================ */
+.toast-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+}
+
+.toast-success .toast-icon {
+    background-color: var(--success-light);
+    color: var(--success);
+}
+
+.toast-error .toast-icon {
+    background-color: var(--error-light);
+    color: var(--error);
+}
+
+.toast-warning .toast-icon {
+    background-color: var(--warning-light);
+    color: var(--warning);
+}
+
+.toast-info .toast-icon {
+    background-color: var(--info-light);
+    color: var(--info);
+}
+
+/* ============================================
+   TOAST CONTENT
+   ============================================ */
+.toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.toast-title {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-1);
+}
+
+.toast-message {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* ============================================
+   TOAST CLOSE BUTTON
+   ============================================ */
+.toast-close {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+    background: none;
+    border: none;
+}
+
+.toast-close:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* ============================================
+   TOAST PROGRESS BAR
+   ============================================ */
+.toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: currentColor;
+    opacity: 0.3;
+    animation: toastProgress 3s linear;
+}
+
+.toast-success .toast-progress {
+    color: var(--success);
+}
+
+.toast-error .toast-progress {
+    color: var(--error);
+}
+
+.toast-warning .toast-progress {
+    color: var(--warning);
+}
+
+.toast-info .toast-progress {
+    color: var(--info);
+}
+
+@keyframes toastProgress {
+    from {
+        width: 100%;
+    }
+    to {
+        width: 0%;
+    }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    .toast-container {
+        top: var(--space-4);
+        right: var(--space-4);
+        left: var(--space-4);
+        max-width: none;
+    }
+    
+    .toast {
+        min-width: 0;
+    }
+}

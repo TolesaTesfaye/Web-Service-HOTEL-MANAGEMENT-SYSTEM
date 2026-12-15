@@ -104,8 +104,8 @@ $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="booking-card">
                             <div class="booking-header">
                                 <div class="booking-id">#<?php echo $booking['booking_id']; ?></div>
-                                <span class="badge badge-<?php echo strtolower($booking['status']); ?>">
-                                    <?php echo ucfirst($booking['status']); ?>
+                                <span class="badge badge-<?php echo strtolower($booking['booking_status']); ?>">
+                                    <?php echo ucfirst($booking['booking_status']); ?>
                                 </span>
                             </div>
                             
@@ -132,20 +132,20 @@ $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                                 <div class="info-item">
                                     <label>Guests</label>
-                                    <p><?php echo $booking['number_of_guests']; ?> guest<?php echo $booking['number_of_guests'] > 1 ? 's' : ''; ?></p>
+                                    <p><?php echo $booking['num_guests']; ?> guest<?php echo $booking['num_guests'] > 1 ? 's' : ''; ?></p>
                                 </div>
                             </div>
                             
                             <div class="booking-footer">
                                 <div class="booking-price"><?php echo formatCurrency($booking['total_price']); ?></div>
-                                <?php if (in_array($booking['status'], ['pending', 'confirmed'])): ?>
+                                <?php if (in_array($booking['booking_status'], ['pending', 'confirmed'])): ?>
                                     <a href="booking-cancel.php?id=<?php echo $booking['booking_id']; ?>" 
                                        class="btn btn-danger"
                                        onclick="return confirm('Are you sure you want to cancel this booking?')">
                                         Cancel Booking
                                     </a>
                                 <?php else: ?>
-                                    <span style="color: #666;">Booked on <?php echo formatDate($booking['created_at'], 'M d, Y'); ?></span>
+                                    <span style="color: #666;">Booked on <?php echo formatDate($booking['booking_date'], 'M d, Y'); ?></span>
                                 <?php endif; ?>
                             </div>
                         </div>

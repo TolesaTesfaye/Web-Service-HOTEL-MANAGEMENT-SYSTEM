@@ -1,10 +1,20 @@
 <?php
+/**
+ * LUXESTAY Admin Dashboard
+ * Premium admin dashboard with analytics and management overview
+ */
+
 require_once '../includes/functions.php';
 require_once '../classes/Database.php';
 requireRole('admin');
 
 $db = new Database();
 $conn = $db->getConnection();
+$currentUser = getCurrentUser();
+
+// Page configuration
+$pageTitle = 'Dashboard';
+$pageDescription = 'Admin dashboard overview';
 
 // Get statistics
 $stats = [];
@@ -19,22 +29,44 @@ $stats['users_by_role'] = $usersByRole;
 $stmt = $conn->query("SELECT COUNT(*) as count FROM hotels");
 $stats['total_hotels'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
+// Active hotels
+$stmt = $conn->query("SELECT COUNT(*) as count FROM hotels WHERE status = 'active'");
+$stats['active_hotels'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+
 // Total rooms
 $stmt = $conn->query("SELECT COUNT(*) as count FROM rooms");
 $stats['total_rooms'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+
+// Available rooms
+$stmt = $conn->query("SELECT COUNT(*) as count FROM rooms WHERE status = 'available'");
+$stats['available_rooms'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
 // Total bookings
 $stmt = $conn->query("SELECT COUNT(*) as count FROM bookings");
 $stats['total_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
+// Active bookings (confirmed + pending)
+$stmt = $conn->query("SELECT COUNT(*) as count FROM bookings WHERE booking_status IN ('confirmed', 'pending')");
+$stats['active_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+
+// Total revenue (completed bookings)
+$stmt = $conn->query("SELECT SUM(total_price) as revenue FROM bookings WHERE booking_status = 'completed'");
+$stats['total_revenue'] = $stmt->fetch(PDO::FETCH_ASSOC)['revenue'] ?? 0;
+
+// Bookings by status
+$stmt = $conn->query("SELECT booking_status, COUNT(*) as count FROM bookings GROUP BY booking_status");
+$stats['bookings_by_status'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 // Recent bookings
-$stmt = $conn->query("SELECT b.*, u.full_name as customer_name, h.hotel_name as hotel_name 
+$stmt = $conn->query("SELECT b.*, u.full_name as customer_name, h.hotel_name as hotel_name,
+                      r.room_number, rt.type_name
                       FROM bookings b
                       LEFT JOIN users u ON b.customer_id = u.user_id
                       LEFT JOIN rooms r ON b.room_id = r.room_id
                       LEFT JOIN hotels h ON r.hotel_id = h.hotel_id
+                      LEFT JOIN room_types rt ON r.room_type_id = rt.room_type_id
                       ORDER BY b.booking_date DESC
-                      LIMIT 5");
+                      LIMIT 10");
 $recentBookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Recent activity logs
@@ -45,359 +77,250 @@ $stmt = $conn->query("SELECT a.*, u.username, u.full_name
                       LIMIT 10");
 $recentActivity = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$currentUser = getCurrentUser();
+// Include LUXESTAY layout components
+include_once '../components/layout/admin-header.php';
+include_once '../components/layout/admin-sidebar.php';
+include_once '../components/layout/admin-topbar.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Hotel Management System</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f7fa;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-        
-        .header-content {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .header h1 {
-            font-size: 1.8em;
-        }
-        
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        
-        .user-info span {
-            font-size: 0.9em;
-        }
-        
-        .btn {
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: inline-block;
-            border: none;
-            cursor: pointer;
-        }
-        
-        .btn-logout {
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-        }
-        
-        .btn-logout:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-        
-        .nav-menu {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 30px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-        
-        .nav-menu ul {
-            list-style: none;
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-        
-        .nav-menu a {
-            text-decoration: none;
-            color: #667eea;
-            font-weight: 600;
-            padding: 10px 15px;
-            border-radius: 5px;
-            transition: all 0.3s;
-        }
-        
-        .nav-menu a:hover {
-            background: #667eea;
-            color: white;
-        }
-        
-        .nav-menu a.active {
-            background: #667eea;
-            color: white;
-        }
-        
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-        
-        .stat-card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        
-        .stat-icon {
-            font-size: 3em;
-            width: 80px;
-            height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-        }
-        
-        .stat-icon.blue {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-        
-        .stat-icon.green {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-        }
-        
-        .stat-icon.orange {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        }
-        
-        .stat-icon.purple {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-        }
-        
-        .stat-info h3 {
-            font-size: 2em;
-            color: #333;
-            margin-bottom: 5px;
-        }
-        
-        .stat-info p {
-            color: #666;
-            font-size: 0.9em;
-        }
-        
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-        
-        .card {
-            background: white;
-            border-radius: 10px;
-            padding: 25px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-        
-        .card h2 {
-            color: #333;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #f0f0f0;
-        }
-        
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        
-        .table th {
-            text-align: left;
-            padding: 10px;
-            background: #f8f9fa;
-            font-weight: 600;
-            color: #333;
-        }
-        
-        .table td {
-            padding: 10px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        
-        .badge {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            font-weight: 600;
-        }
-        
-        .badge-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-        
-        .badge-confirmed {
-            background: #d1ecf1;
-            color: #0c5460;
-        }
-        
-        .badge-completed {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .badge-cancelled {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
-        .activity-item {
-            padding: 10px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        
-        .activity-item:last-child {
-            border-bottom: none;
-        }
-        
-        .activity-time {
-            font-size: 0.85em;
-            color: #999;
-        }
-        
-        @media (max-width: 768px) {
-            .content-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <div class="header-content">
-            <h1>🏨 Admin Dashboard</h1>
-            <div class="user-info">
-                <span><?php echo htmlspecialchars($currentUser['full_name']); ?></span>
-                <a href="../auth/logout.php" class="btn btn-logout">Logout</a>
-            </div>
+
+<!-- Main Content -->
+<main class="main-content">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Dashboard Overview</h1>
+            <p class="page-subtitle">Welcome back, <?php echo htmlspecialchars($currentUser['full_name']); ?></p>
+        </div>
+        <div class="page-actions">
+            <button class="btn btn-secondary" onclick="location.reload()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 4v6h-6M1 20v-6h6"/>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+                Refresh
+            </button>
         </div>
     </div>
-    
-    <div class="container">
-        <div class="nav-menu">
-            <ul>
-                <li><a href="dashboard.php" class="active">Dashboard</a></li>
-                <li><a href="users.php">User Management</a></li>
-                <li><a href="hotels.php">Hotel Management</a></li>
-                <li><a href="bookings.php">All Bookings</a></li>
-                <li><a href="activity-logs.php">Activity Logs</a></li>
-                <li><a href="../index.php">← Back to Home</a></li>
-            </ul>
-        </div>
+
+    <!-- Statistics Cards Grid -->
+    <div class="stats-grid">
+        <?php
+        include_once '../components/ui/stat-card.php';
         
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon blue">👥</div>
-                <div class="stat-info">
-                    <h3><?php echo $stats['total_users']; ?></h3>
-                    <p>Total Users</p>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon green">🏨</div>
-                <div class="stat-info">
-                    <h3><?php echo $stats['total_hotels']; ?></h3>
-                    <p>Hotels</p>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon orange">🛏️</div>
-                <div class="stat-info">
-                    <h3><?php echo $stats['total_rooms']; ?></h3>
-                    <p>Rooms</p>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon purple">📅</div>
-                <div class="stat-info">
-                    <h3><?php echo $stats['total_bookings']; ?></h3>
-                    <p>Bookings</p>
-                </div>
-            </div>
-        </div>
+        renderStatCard([
+            'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+            'value' => number_format($stats['total_users']),
+            'label' => 'Total Users',
+            'trend' => null,
+            'variant' => 'primary'
+        ]);
         
-        <div class="content-grid">
-            <div class="card">
-                <h2>Recent Bookings</h2>
+        renderStatCard([
+            'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>',
+            'value' => number_format($stats['total_hotels']),
+            'label' => 'Hotels',
+            'sublabel' => $stats['active_hotels'] . ' active',
+            'variant' => 'success'
+        ]);
+        
+        renderStatCard([
+            'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>',
+            'value' => number_format($stats['total_rooms']),
+            'label' => 'Rooms',
+            'sublabel' => $stats['available_rooms'] . ' available',
+            'variant' => 'warning'
+        ]);
+        
+        renderStatCard([
+            'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+            'value' => number_format($stats['total_bookings']),
+            'label' => 'Bookings',
+            'sublabel' => $stats['active_bookings'] . ' active',
+            'variant' => 'info'
+        ]);
+        ?>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="dashboard-grid">
+        <!-- Recent Bookings Card -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Bookings</h2>
+                <a href="bookings.php" class="btn btn-sm btn-ghost">View All</a>
+            </div>
+            <div class="card-body">
                 <?php if (count($recentBookings) > 0): ?>
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Customer</th>
-                                <th>Hotel</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($recentBookings as $booking): ?>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
                                 <tr>
-                                    <td><?php echo htmlspecialchars($booking['customer_name'] ?? 'N/A'); ?></td>
-                                    <td><?php echo htmlspecialchars($booking['hotel_name']); ?></td>
-                                    <td><span class="badge badge-<?php echo strtolower($booking['status']); ?>">
-                                        <?php echo ucfirst($booking['status']); ?>
-                                    </span></td>
+                                    <th>Booking ID</th>
+                                    <th>Customer</th>
+                                    <th>Hotel</th>
+                                    <th>Room</th>
+                                    <th>Check-in</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
                                 </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                <?php foreach (array_slice($recentBookings, 0, 5) as $booking): ?>
+                                    <tr>
+                                        <td class="font-mono">#<?php echo str_pad($booking['booking_id'], 5, '0', STR_PAD_LEFT); ?></td>
+                                        <td><?php echo htmlspecialchars($booking['customer_name'] ?? 'N/A'); ?></td>
+                                        <td><?php echo htmlspecialchars($booking['hotel_name']); ?></td>
+                                        <td><?php echo htmlspecialchars($booking['room_number']) . ' - ' . htmlspecialchars($booking['type_name']); ?></td>
+                                        <td><?php echo date('M d, Y', strtotime($booking['check_in_date'])); ?></td>
+                                        <td>
+                                            <span class="badge badge-<?php 
+                                                echo $booking['booking_status'] === 'confirmed' ? 'success' : 
+                                                     ($booking['booking_status'] === 'pending' ? 'warning' : 
+                                                     ($booking['booking_status'] === 'completed' ? 'info' : 'danger')); 
+                                            ?>">
+                                                <?php echo ucfirst($booking['booking_status']); ?>
+                                            </span>
+                                        </td>
+                                        <td class="font-semibold">ETB <?php echo number_format($booking['total_price'], 2); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
                 <?php else: ?>
-                    <p>No bookings yet.</p>
-                <?php endif; ?>
-            </div>
-            
-            <div class="card">
-                <h2>Recent Activity</h2>
-                <?php if (count($recentActivity) > 0): ?>
-                    <?php foreach ($recentActivity as $activity): ?>
-                        <div class="activity-item">
-                            <strong><?php echo htmlspecialchars($activity['full_name']); ?></strong>
-                            - <?php echo htmlspecialchars($activity['description']); ?>
-                            <div class="activity-time">
-                                <?php echo formatDate($activity['created_at'], 'M d, Y H:i:s'); ?>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <p>No activity logged yet.</p>
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <p>No bookings yet</p>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>
+
+        <!-- Recent Activity Card -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Activity</h2>
+                <a href="activity-logs.php" class="btn btn-sm btn-ghost">View All</a>
+            </div>
+            <div class="card-body">
+                <?php if (count($recentActivity) > 0): ?>
+                    <div class="activity-list">
+                        <?php foreach (array_slice($recentActivity, 0, 8) as $activity): ?>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="activity-content">
+                                    <p class="activity-text">
+                                        <strong><?php echo htmlspecialchars($activity['full_name']); ?></strong>
+                                        <?php echo htmlspecialchars($activity['description']); ?>
+                                    </p>
+                                    <span class="activity-time">
+                                        <?php echo formatDate($activity['created_at'], 'M d, Y H:i'); ?>
+                                    </span>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <p>No activity logged yet</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- Booking Status Overview -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Booking Status Distribution</h2>
+            </div>
+            <div class="card-body">
+                <?php if (count($stats['bookings_by_status']) > 0): ?>
+                    <div class="status-distribution">
+                        <?php foreach ($stats['bookings_by_status'] as $status): ?>
+                            <div class="status-item">
+                                <div class="status-info">
+                                    <span class="badge badge-<?php 
+                                        echo $status['booking_status'] === 'confirmed' ? 'success' : 
+                                             ($status['booking_status'] === 'pending' ? 'warning' : 
+                                             ($status['booking_status'] === 'completed' ? 'info' : 'danger')); 
+                                    ?>">
+                                        <?php echo ucfirst($status['booking_status']); ?>
+                                    </span>
+                                    <span class="status-count"><?php echo $status['count']; ?> bookings</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: <?php echo ($status['count'] / $stats['total_bookings']) * 100; ?>%"></div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="empty-state">
+                        <p>No booking data available</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- Revenue & Users Card -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">System Overview</h2>
+            </div>
+            <div class="card-body">
+                <div class="metric-list">
+                    <div class="metric-item">
+                        <div class="metric-icon metric-icon-success">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="metric-label">Total Revenue</p>
+                            <p class="metric-value">ETB <?php echo number_format($stats['total_revenue'], 2); ?></p>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-item">
+                        <div class="metric-icon metric-icon-primary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="metric-label">Users by Role</p>
+                            <?php foreach ($stats['users_by_role'] as $role): ?>
+                                <p class="metric-detail">
+                                    <span class="badge badge-sm badge-secondary"><?php echo ucfirst($role['role']); ?></span>
+                                    <span><?php echo $role['count']; ?></span>
+                                </p>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</body>
-</html>
+</main>
+
+<?php 
+include_once '../components/layout/admin-footer.php';
+?>

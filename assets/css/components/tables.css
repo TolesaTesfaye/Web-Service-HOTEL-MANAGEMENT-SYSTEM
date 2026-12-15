@@ -1,0 +1,220 @@
+/**
+ * LUXESTAY Design System - Table Components
+ * Premium table styles with responsive behavior
+ */
+
+/* ============================================
+   TABLE WRAPPER
+   ============================================ */
+.table-wrapper {
+    background-color: var(--bg-white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.table-container {
+    overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ============================================
+   BASE TABLE
+   ============================================ */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+}
+
+/* ============================================
+   TABLE HEAD
+   ============================================ */
+.table thead {
+    background-color: var(--bg-primary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.table th {
+    padding: var(--space-4) var(--space-6);
+    text-align: left;
+    font-weight: var(--weight-semibold);
+    color: var(--text-primary);
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    background-color: var(--bg-primary);
+    z-index: 10;
+}
+
+/* Sortable column headers */
+.table th.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.table th.sortable:hover {
+    background-color: var(--bg-hover);
+}
+
+.table th.sortable::after {
+    content: '';
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-left: var(--space-2);
+    vertical-align: middle;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 4px solid var(--text-secondary);
+    opacity: 0.3;
+}
+
+.table th.sortable.asc::after {
+    border-top: none;
+    border-bottom: 4px solid var(--text-primary);
+    opacity: 1;
+}
+
+.table th.sortable.desc::after {
+    border-top: 4px solid var(--text-primary);
+    opacity: 1;
+}
+
+/* ============================================
+   TABLE BODY
+   ============================================ */
+.table tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    transition: background-color var(--transition-fast);
+}
+
+.table tbody tr:hover {
+    background-color: var(--bg-hover);
+}
+
+.table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.table td {
+    padding: var(--space-4) var(--space-6);
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+/* Striped rows */
+.table-striped tbody tr:nth-child(odd) {
+    background-color: var(--bg-white);
+}
+
+.table-striped tbody tr:nth-child(even) {
+    background-color: rgba(246, 247, 249, 0.5);
+}
+
+.table-striped tbody tr:hover {
+    background-color: var(--bg-hover);
+}
+
+/* ============================================
+   TABLE ACTIONS
+   ============================================ */
+.table-actions {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+}
+
+.table-action-btn {
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+.table-action-btn:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.table-action-btn.danger:hover {
+    background-color: var(--error-light);
+    color: var(--error);
+}
+
+/* ============================================
+   COMPACT TABLE
+   ============================================ */
+.table-compact th,
+.table-compact td {
+    padding: var(--space-3) var(--space-4);
+}
+
+/* ============================================
+   TABLE FOOTER (Pagination)
+   ============================================ */
+.table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-white);
+}
+
+.table-info {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+/* ============================================
+   RESPONSIVE TABLE
+   ============================================ */
+@media (max-width: 768px) {
+    .table th,
+    .table td {
+        padding: var(--space-3) var(--space-4);
+        font-size: var(--text-xs);
+    }
+    
+    /* Mobile table - stack cards */
+    .table-mobile {
+        display: block;
+    }
+    
+    .table-mobile thead {
+        display: none;
+    }
+    
+    .table-mobile tbody,
+    .table-mobile tr,
+    .table-mobile td {
+        display: block;
+    }
+    
+    .table-mobile tr {
+        margin-bottom: var(--space-4);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+    }
+    
+    .table-mobile td {
+        padding: var(--space-2) 0;
+        border: none;
+    }
+    
+    .table-mobile td::before {
+        content: attr(data-label);
+        font-weight: var(--weight-semibold);
+        display: block;
+        margin-bottom: var(--space-1);
+        color: var(--text-secondary);
+        font-size: var(--text-xs);
+    }
+}

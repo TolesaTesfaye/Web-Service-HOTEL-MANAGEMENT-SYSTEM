@@ -70,7 +70,7 @@ $nights = calculateNights($checkIn, $checkOut);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($hotel['name']); ?> - Hotel Details</title>
+    <title><?php echo htmlspecialchars($hotel['hotel_name']); ?> - Hotel Details</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
@@ -126,7 +126,7 @@ $nights = calculateNights($checkIn, $checkOut);
         </div>
         
         <div class="hotel-header">
-            <h1><?php echo htmlspecialchars($hotel['name']); ?></h1>
+            <h1><?php echo htmlspecialchars($hotel['hotel_name']); ?></h1>
             <div class="hotel-meta">
                 <div class="hotel-rating">
                     <?php echo str_repeat('⭐', $hotel['star_rating']); ?>
@@ -153,7 +153,7 @@ $nights = calculateNights($checkIn, $checkOut);
                 <?php foreach ($amenities as $amenity): ?>
                     <div class="amenity-item">
                         <span><?php echo htmlspecialchars($amenity['icon']); ?></span>
-                        <strong><?php echo htmlspecialchars($amenity['name']); ?></strong>
+                        <strong><?php echo htmlspecialchars($amenity['amenity_name']); ?></strong>
                     </div>
                 <?php endforeach; ?>
             </div>

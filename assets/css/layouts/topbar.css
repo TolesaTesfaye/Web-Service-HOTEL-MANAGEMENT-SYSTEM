@@ -1,0 +1,290 @@
+/**
+ * LUXESTAY Design System - Topbar Layout
+ * Top navigation bar for dashboard
+ */
+
+/* ============================================
+   TOPBAR CONTAINER
+   ============================================ */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-width);
+    right: 0;
+    height: var(--topbar-height);
+    background-color: var(--bg-white);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-6);
+    z-index: var(--z-sticky);
+    transition: left var(--transition-normal);
+}
+
+.sidebar.collapsed ~ .main-wrapper .topbar {
+    left: var(--sidebar-collapsed);
+}
+
+/* ============================================
+   TOPBAR LEFT
+   ============================================ */
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.topbar-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-lg);
+    display: none; /* Hidden - no hamburger menu */
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+    background: none;
+    border: none;
+}
+
+.topbar-toggle:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.topbar-title {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    color: var(--text-primary);
+}
+
+.topbar-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+}
+
+.topbar-breadcrumb-item {
+    color: var(--text-secondary);
+}
+
+.topbar-breadcrumb-item.active {
+    color: var(--text-primary);
+    font-weight: var(--weight-medium);
+}
+
+.topbar-breadcrumb-separator {
+    color: var(--text-light);
+}
+
+/* ============================================
+   TOPBAR SEARCH
+   ============================================ */
+.topbar-search {
+    flex: 1;
+    max-width: 500px;
+    margin: 0 var(--space-6);
+}
+
+.topbar-search .search-input {
+    width: 100%;
+}
+
+/* ============================================
+   TOPBAR RIGHT
+   ============================================ */
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+/* ============================================
+   TOPBAR ICONS
+   ============================================ */
+.topbar-icon {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+    background: none;
+    border: none;
+}
+
+.topbar-icon:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* ============================================
+   TOPBAR NOTIFICATION
+   ============================================ */
+.topbar-notification {
+    position: relative;
+}
+
+.topbar-notification .badge-notification {
+    top: 6px;
+    right: 6px;
+}
+
+/* ============================================
+   TOPBAR USER DROPDOWN
+   ============================================ */
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    background: none;
+    border: none;
+}
+
+.topbar-user:hover {
+    background-color: var(--bg-hover);
+}
+
+.topbar-user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-accent) 0%, #E5C679 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--weight-semibold);
+    color: var(--primary-navy);
+    font-size: var(--text-sm);
+}
+
+.topbar-user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.topbar-user-name {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.topbar-user-role {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    line-height: 1.2;
+}
+
+/* ============================================
+   DROPDOWN MENU
+   ============================================ */
+.dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 200px;
+    background-color: var(--bg-white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border-color);
+    padding: var(--space-2);
+    display: none;
+    z-index: var(--z-dropdown);
+    animation: dropdownSlide var(--transition-fast);
+}
+
+@keyframes dropdownSlide {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-menu.active {
+    display: block;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    transition: all var(--transition-fast);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.dropdown-item:hover {
+    background-color: var(--bg-hover);
+}
+
+.dropdown-item.danger {
+    color: var(--error);
+}
+
+.dropdown-item.danger:hover {
+    background-color: var(--error-light);
+}
+
+.dropdown-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: var(--space-2) 0;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1024px) {
+    .topbar {
+        left: 0;
+    }
+    
+    .topbar-search {
+        display: none;
+    }
+    
+    .topbar-breadcrumb {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .topbar {
+        padding: 0 var(--space-4);
+    }
+    
+    .topbar-title {
+        font-size: var(--text-lg);
+    }
+    
+    .topbar-user-info {
+        display: none;
+    }
+}

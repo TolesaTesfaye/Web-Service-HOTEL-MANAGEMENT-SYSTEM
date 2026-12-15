@@ -453,11 +453,11 @@ $flash = getFlashMessage();
                                 <td><?php echo formatDate($booking['check_in_date'], 'M d, Y'); ?></td>
                                 <td><?php echo formatDate($booking['check_out_date'], 'M d, Y'); ?></td>
                                 <td><?php echo formatCurrency($booking['total_price']); ?></td>
-                                <td><span class="badge badge-<?php echo strtolower($booking['status']); ?>">
-                                    <?php echo ucfirst($booking['status']); ?>
+                                <td><span class="badge badge-<?php echo strtolower($booking['booking_status']); ?>">
+                                    <?php echo ucfirst($booking['booking_status']); ?>
                                 </span></td>
                                 <td>
-                                    <?php if (in_array($booking['status'], ['pending', 'confirmed'])): ?>
+                                    <?php if (in_array($booking['booking_status'], ['pending', 'confirmed'])): ?>
                                         <a href="booking-cancel.php?id=<?php echo $booking['booking_id']; ?>" 
                                            class="btn btn-danger"
                                            onclick="return confirm('Are you sure you want to cancel this booking?')">Cancel</a>

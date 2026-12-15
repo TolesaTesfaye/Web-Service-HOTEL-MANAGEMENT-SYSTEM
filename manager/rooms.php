@@ -247,7 +247,7 @@ $roomTypes = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
         <div class="card">
             <div class="card-header">
-                <h2>Rooms at <?php echo htmlspecialchars($hotel['name']); ?> (<?php echo count($rooms); ?>)</h2>
+                <h2>Rooms at <?php echo htmlspecialchars($hotel['hotel_name']); ?> (<?php echo count($rooms); ?>)</h2>
                 <a href="room-create.php" class="btn btn-primary">+ Add New Room</a>
             </div>
             

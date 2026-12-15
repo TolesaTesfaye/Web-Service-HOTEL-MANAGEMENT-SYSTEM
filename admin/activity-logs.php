@@ -1,4 +1,9 @@
 <?php
+/**
+ * LUXESTAY Activity Logs
+ * Admin activity logs page
+ */
+
 require_once '../includes/functions.php';
 require_once '../classes/Database.php';
 requireRole('admin');
@@ -6,6 +11,10 @@ requireRole('admin');
 $db = new Database();
 $conn = $db->getConnection();
 $currentUser = getCurrentUser();
+
+// Page configuration
+$pageTitle = 'Activity Logs';
+$pageDescription = 'System activity logs';
 
 // Pagination
 $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
@@ -25,13 +34,24 @@ $stmt = $conn->prepare("SELECT a.*, u.username, u.full_name
                         LIMIT ? OFFSET ?");
 $stmt->execute([$perPage, $offset]);
 $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Include LUXESTAY layout components
+include_once '../components/layout/admin-header.php';
+include_once '../components/layout/admin-sidebar.php';
+include_once '../components/layout/admin-topbar.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activity Logs - Admin Panel</title>
+
+<!-- Main Content -->
+<main class="main-content">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Activity Logs</h1>
+            <p class="page-subtitle">System activity and audit trail (<?php echo number_format($totalLogs); ?> total entries)</p>
+        </div>
+    </div>
+
+    <!-- Legacy inline styles for tables (to be removed in Phase 3) -->
     <style>
         * {
             margin: 0;
@@ -211,36 +231,14 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
             color: white;
         }
     </style>
-</head>
-<body>
-    <div class="header">
-        <div class="header-content">
-            <h1>📋 Activity Logs</h1>
-            <div class="user-info">
-                <span><?php echo htmlspecialchars($currentUser['full_name']); ?></span>
-                <a href="../auth/logout.php" class="btn btn-logout">Logout</a>
-            </div>
-        </div>
-    </div>
     
-    <div class="container">
-        <div class="nav-menu">
-            <ul>
-                <li><a href="dashboard.php">Dashboard</a></li>
-                <li><a href="users.php">User Management</a></li>
-                <li><a href="hotels.php">Hotel Management</a></li>
-                <li><a href="bookings.php">All Bookings</a></li>
-                <li><a href="activity-logs.php" class="active">Activity Logs</a></li>
-                <li><a href="../index.php">← Back to Home</a></li>
-            </ul>
+    <!-- Activity Logs Card -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">All Activity Logs (<?php echo number_format($totalLogs); ?>)</h2>
+            <span>Page <?php echo $page; ?> of <?php echo $totalPages; ?></span>
         </div>
-        
-        <div class="card">
-            <div class="card-header">
-                <h2>All Activity Logs (<?php echo $totalLogs; ?>)</h2>
-                <span>Page <?php echo $page; ?> of <?php echo $totalPages; ?></span>
-            </div>
-            
+        <div class="card-body">
             <?php if (count($logs) > 0): ?>
                 <table class="table">
                     <thead>
@@ -300,9 +298,14 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 <?php endif; ?>
             <?php else: ?>
-                <p>No activity logs found.</p>
+                <div class="empty-state">
+                    <p>No activity logs found.</p>
+                </div>
             <?php endif; ?>
         </div>
     </div>
-</body>
-</html>
+</main>
+
+<?php 
+include_once '../components/layout/admin-footer.php';
+?>

@@ -76,7 +76,7 @@ $amenities = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
         
         <div class="card">
-            <h2><?php echo htmlspecialchars($hotel['name']); ?></h2>
+            <h2><?php echo htmlspecialchars($hotel['hotel_name']); ?></h2>
             <div class="info-grid">
                 <div class="info-item">
                     <label>Location</label>
@@ -119,7 +119,7 @@ $amenities = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php foreach ($amenities as $amenity): ?>
                     <div class="amenity-item">
                         <span><?php echo htmlspecialchars($amenity['icon']); ?></span>
-                        <strong><?php echo htmlspecialchars($amenity['name']); ?></strong>
+                        <strong><?php echo htmlspecialchars($amenity['amenity_name']); ?></strong>
                     </div>
                 <?php endforeach; ?>
             </div>

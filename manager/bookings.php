@@ -21,7 +21,7 @@ if (!$hotel) {
 $flash = getFlashMessage();
 
 // Get all bookings for this hotel
-$stmt = $conn->prepare("SELECT b.*, u.full_name as customer_name, u.email as customer_email_user, 
+$stmt = $conn->prepare("SELECT b.*, u.full_name as customer_name, u.email as customer_email, 
                         r.room_number, rt.type_name
                         FROM bookings b
                         LEFT JOIN users u ON b.customer_id = u.user_id
@@ -89,7 +89,7 @@ $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
         <div class="card">
             <div class="card-header">
-                <h2>All Bookings for <?php echo htmlspecialchars($hotel['name']); ?> (<?php echo count($bookings); ?>)</h2>
+                <h2>All Bookings for <?php echo htmlspecialchars($hotel['hotel_name']); ?> (<?php echo count($bookings); ?>)</h2>
             </div>
             
             <?php if ($flash): ?>
@@ -119,7 +119,7 @@ $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <td><strong>#<?php echo $booking['booking_id']; ?></strong></td>
                                 <td>
                                     <?php echo htmlspecialchars($booking['customer_name'] ?? 'Guest'); ?><br>
-                                    <small><?php echo htmlspecialchars($booking['customer_email']); ?></small>
+                                    <small><?php echo htmlspecialchars($booking['customer_email'] ?? ''); ?></small>
                                 </td>
                                 <td>
                                     <?php echo htmlspecialchars($booking['room_number']); ?><br>
@@ -127,12 +127,12 @@ $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </td>
                                 <td><?php echo formatDate($booking['check_in_date'], 'M d, Y'); ?></td>
                                 <td><?php echo formatDate($booking['check_out_date'], 'M d, Y'); ?></td>
-                                <td><?php echo $booking['number_of_guests']; ?></td>
+                                <td><?php echo $booking['num_guests']; ?></td>
                                 <td><?php echo formatCurrency($booking['total_price']); ?></td>
-                                <td><span class="badge badge-<?php echo strtolower($booking['status']); ?>">
-                                    <?php echo ucfirst($booking['status']); ?>
+                                <td><span class="badge badge-<?php echo strtolower($booking['booking_status']); ?>">
+                                    <?php echo ucfirst($booking['booking_status']); ?>
                                 </span></td>
-                                <td><?php echo formatDate($booking['created_at'], 'M d, Y'); ?></td>
+                                <td><?php echo formatDate($booking['booking_date'], 'M d, Y'); ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

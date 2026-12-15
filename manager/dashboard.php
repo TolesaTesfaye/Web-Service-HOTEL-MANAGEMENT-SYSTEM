@@ -387,7 +387,7 @@ if (!$hotel) {
             </div>
         <?php else: ?>
             <div class="hotel-info">
-                <h2>Your Hotel: <?php echo htmlspecialchars($hotel['name']); ?></h2>
+                <h2>Your Hotel: <?php echo htmlspecialchars($hotel['hotel_name']); ?></h2>
                 <div class="hotel-details">
                     <div class="hotel-detail-item">
                         <strong>Location</strong>
@@ -466,8 +466,8 @@ if (!$hotel) {
                                     <td><?php echo formatDate($booking['check_in_date'], 'M d, Y'); ?></td>
                                     <td><?php echo formatDate($booking['check_out_date'], 'M d, Y'); ?></td>
                                     <td><?php echo formatCurrency($booking['total_price']); ?></td>
-                                    <td><span class="badge badge-<?php echo strtolower($booking['status']); ?>">
-                                        <?php echo ucfirst($booking['status']); ?>
+                                    <td><span class="badge badge-<?php echo strtolower($booking['booking_status']); ?>">
+                                        <?php echo ucfirst($booking['booking_status']); ?>
                                     </span></td>
                                 </tr>
                             <?php endforeach; ?>

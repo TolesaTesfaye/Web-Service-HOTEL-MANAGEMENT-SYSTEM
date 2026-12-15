@@ -1,0 +1,182 @@
+/**
+ * LUXESTAY - Premium Hotel Management System
+ * Master CSS File
+ * 
+ * This file imports all design system components and layouts
+ * in the correct order for optimal performance and specificity.
+ */
+
+/* ============================================
+   DESIGN SYSTEM FOUNDATION
+   ============================================ */
+@import 'design-system/tokens.css';
+@import 'design-system/reset.css';
+@import 'design-system/utilities.css';
+
+/* ============================================
+   COMPONENTS
+   ============================================ */
+@import 'components/buttons.css';
+@import 'components/cards.css';
+@import 'components/forms.css';
+@import 'components/tables.css';
+@import 'components/badges.css';
+@import 'components/modals.css';
+@import 'components/toast.css';
+
+/* ============================================
+   LAYOUTS
+   ============================================ */
+@import 'layouts/sidebar.css';
+@import 'layouts/topbar.css';
+@import 'layouts/dashboard.css';
+
+/* ============================================
+   GLOBAL STYLES
+   ============================================ */
+
+/* Smooth scrolling for the whole page */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Ensure full height */
+html,
+body {
+    height: 100%;
+}
+
+/* Selection color */
+::selection {
+    background-color: rgba(201, 164, 92, 0.2);
+    color: var(--text-primary);
+}
+
+/* Focus visible for keyboard navigation */
+*:focus-visible {
+    outline: 2px solid var(--gold-accent);
+    outline-offset: 2px;
+}
+
+/* Disable focus for mouse users */
+*:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* ============================================
+   HELPER CLASSES
+   ============================================ */
+
+/* Visually hidden but accessible to screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+/* Skip to content link (accessibility) */
+.skip-to-content {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--primary-navy);
+    color: white;
+    padding: 8px;
+    text-decoration: none;
+    z-index: 100;
+}
+
+.skip-to-content:focus {
+    top: 0;
+}
+
+/* Prevent text selection */
+.no-select {
+    user-select: none;
+}
+
+/* Pointer cursor */
+.pointer {
+    cursor: pointer;
+}
+
+/* Disable pointer events */
+.no-pointer {
+    pointer-events: none;
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+@media print {
+    .sidebar,
+    .topbar,
+    .btn,
+    .modal,
+    .toast-container {
+        display: none !important;
+    }
+    
+    .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #000 !important;
+    }
+}
+
+/* ============================================
+   ACCESSIBILITY ENHANCEMENTS
+   ============================================ */
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    :root {
+        --border-color: #000;
+        --text-secondary: #333;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Dark mode preparation (future enhancement) */
+@media (prefers-color-scheme: dark) {
+    /* Dark mode styles can be added here in the future */
+}
+
+/* ============================================
+   PERFORMANCE OPTIMIZATIONS
+   ============================================ */
+
+/* Use GPU acceleration for transforms */
+.sidebar,
+.topbar,
+.modal,
+.toast {
+    will-change: transform;
+}
+
+/* Optimize rendering */
+.card,
+.btn,
+.form-input {
+    contain: layout style paint;
+}
