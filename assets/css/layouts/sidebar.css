@@ -247,6 +247,10 @@
     justify-content: center;
 }
 
+.sidebar.collapsed .sidebar-brand-icon {
+    display: none;
+}
+
 .sidebar.collapsed .sidebar-nav-item {
     justify-content: center;
     padding: var(--space-3);

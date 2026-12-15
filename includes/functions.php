@@ -87,7 +87,7 @@ function redirectByRole() {
             header('Location: /HotelManagementSystem/manager/dashboard.php');
             break;
         case 'customer':
-            header('Location: /HotelManagementSystem/customer/dashboard.php');
+            header('Location: /HotelManagementSystem/customer/index.php');
             break;
         default:
             header('Location: /HotelManagementSystem/index.php');

@@ -48,6 +48,7 @@ class Sidebar {
         } else {
             // Desktop: collapse/expand
             this.sidebar.classList.toggle('collapsed');
+            document.body.classList.toggle('sidebar-collapsed', this.sidebar.classList.contains('collapsed'));
             // Save state to localStorage
             localStorage.setItem('sidebarCollapsed', this.sidebar.classList.contains('collapsed'));
         }
@@ -85,10 +86,12 @@ class Sidebar {
             const collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
             if (collapsed) {
                 this.sidebar.classList.add('collapsed');
+                document.body.classList.add('sidebar-collapsed');
             }
         } else {
             // Mobile: remove collapsed class
             this.sidebar.classList.remove('collapsed');
+            document.body.classList.remove('sidebar-collapsed');
         }
     }
 

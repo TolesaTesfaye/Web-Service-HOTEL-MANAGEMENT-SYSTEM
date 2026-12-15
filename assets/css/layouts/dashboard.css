@@ -24,7 +24,8 @@
     max-width: 100%;
 }
 
-.sidebar.collapsed ~ .main-wrapper .main-content {
+/* Adjust content when sidebar is collapsed */
+body.sidebar-collapsed .main-content {
     margin-left: var(--sidebar-collapsed);
 }
 
