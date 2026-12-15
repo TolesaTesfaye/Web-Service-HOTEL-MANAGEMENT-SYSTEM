@@ -8,14 +8,14 @@ $conn = $db->getConnection();
 $currentUser = getCurrentUser();
 
 // Get customer's bookings
-$stmt = $conn->prepare("SELECT b.*, h.name as hotel_name, h.city, 
-                        r.room_number, rt.type_name, rt.capacity
+$stmt = $conn->prepare("SELECT b.*, h.hotel_name as hotel_name, h.city, 
+                        r.room_number, rt.type_name, rt.max_occupancy
                         FROM bookings b
                         JOIN rooms r ON b.room_id = r.room_id
                         JOIN hotels h ON r.hotel_id = h.hotel_id
-                        JOIN room_types rt ON r.type_id = rt.type_id
-                        WHERE b.user_id = ?
-                        ORDER BY b.created_at DESC
+                        JOIN room_types rt ON r.room_type_id = rt.room_type_id
+                        WHERE b.customer_id = ?
+                        ORDER BY b.booking_date DESC
                         LIMIT 10");
 $stmt->execute([$currentUser['user_id']]);
 $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -24,26 +24,26 @@ $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $stats = [];
 
 // Total bookings
-$stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings WHERE user_id = ?");
+$stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings WHERE customer_id = ?");
 $stmt->execute([$currentUser['user_id']]);
 $stats['total_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
 // Active bookings
 $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings 
-                        WHERE user_id = ? AND status IN ('pending', 'confirmed')");
+                        WHERE customer_id = ? AND booking_status IN ('pending', 'confirmed')");
 $stmt->execute([$currentUser['user_id']]);
 $stats['active_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
 // Completed bookings
 $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings 
-                        WHERE user_id = ? AND status = 'completed'");
+                        WHERE customer_id = ? AND booking_status = 'completed'");
 $stmt->execute([$currentUser['user_id']]);
 $stats['completed_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
 // Upcoming bookings (check-in date in future)
 $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings 
-                        WHERE user_id = ? 
-                        AND status IN ('pending', 'confirmed')
+                        WHERE customer_id = ? 
+                        AND booking_status IN ('pending', 'confirmed')
                         AND check_in_date > CURDATE()");
 $stmt->execute([$currentUser['user_id']]);
 $stats['upcoming_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];

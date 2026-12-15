@@ -11,14 +11,14 @@ $currentUser = getCurrentUser();
 $flash = getFlashMessage();
 
 // Get all customer bookings
-$stmt = $conn->prepare("SELECT b.*, h.name as hotel_name, h.city, h.phone as hotel_phone,
+$stmt = $conn->prepare("SELECT b.*, h.hotel_name as hotel_name, h.city, h.phone as hotel_phone,
                         r.room_number, rt.type_name
                         FROM bookings b
                         JOIN rooms r ON b.room_id = r.room_id
                         JOIN hotels h ON r.hotel_id = h.hotel_id
-                        JOIN room_types rt ON r.type_id = rt.type_id
-                        WHERE b.user_id = ?
-                        ORDER BY b.created_at DESC");
+                        JOIN room_types rt ON r.room_type_id = rt.room_type_id
+                        WHERE b.customer_id = ?
+                        ORDER BY b.booking_date DESC");
 $stmt->execute([$currentUser['user_id']]);
 $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>

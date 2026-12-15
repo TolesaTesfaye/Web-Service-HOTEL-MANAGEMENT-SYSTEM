@@ -24,11 +24,11 @@ $flash = getFlashMessage();
 $stmt = $conn->prepare("SELECT b.*, u.full_name as customer_name, u.email as customer_email_user, 
                         r.room_number, rt.type_name
                         FROM bookings b
-                        LEFT JOIN users u ON b.user_id = u.user_id
+                        LEFT JOIN users u ON b.customer_id = u.user_id
                         JOIN rooms r ON b.room_id = r.room_id
-                        JOIN room_types rt ON r.type_id = rt.type_id
+                        JOIN room_types rt ON r.room_type_id = rt.room_type_id
                         WHERE r.hotel_id = ?
-                        ORDER BY b.created_at DESC");
+                        ORDER BY b.booking_date DESC");
 $stmt->execute([$hotel['hotel_id']]);
 $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>

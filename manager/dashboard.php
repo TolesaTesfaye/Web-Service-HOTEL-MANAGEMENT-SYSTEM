@@ -47,18 +47,18 @@ if (!$hotel) {
     $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings b
                            JOIN rooms r ON b.room_id = r.room_id
                            WHERE r.hotel_id = ? 
-                           AND b.status IN ('pending', 'confirmed')");
+                           AND b.booking_status IN ('pending', 'confirmed')");
     $stmt->execute([$hotel['hotel_id']]);
     $stats['active_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
     
     // Recent bookings
     $stmt = $conn->prepare("SELECT b.*, u.full_name as customer_name, r.room_number, rt.type_name
                            FROM bookings b
-                           LEFT JOIN users u ON b.user_id = u.user_id
+                           LEFT JOIN users u ON b.customer_id = u.user_id
                            JOIN rooms r ON b.room_id = r.room_id
-                           JOIN room_types rt ON r.type_id = rt.type_id
+                           JOIN room_types rt ON r.room_type_id = rt.room_type_id
                            WHERE r.hotel_id = ?
-                           ORDER BY b.created_at DESC
+                           ORDER BY b.booking_date DESC
                            LIMIT 10");
     $stmt->execute([$hotel['hotel_id']]);
     $recentBookings = $stmt->fetchAll(PDO::FETCH_ASSOC);

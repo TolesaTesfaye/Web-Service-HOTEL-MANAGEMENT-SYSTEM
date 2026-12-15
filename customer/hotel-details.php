@@ -37,15 +37,15 @@ $amenities = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Get available rooms
 $stmt = $conn->prepare("
-    SELECT r.*, rt.type_name, rt.capacity, rt.description as type_description
+    SELECT r.*, rt.type_name, rt.max_occupancy, rt.description as type_description
     FROM rooms r
-    JOIN room_types rt ON r.type_id = rt.type_id
+    JOIN room_types rt ON r.room_type_id = rt.room_type_id
     WHERE r.hotel_id = ?
     AND r.status = 'available'
-    AND rt.capacity >= ?
+    AND rt.max_occupancy >= ?
     AND r.room_id NOT IN (
         SELECT room_id FROM bookings 
-        WHERE status IN ('pending', 'confirmed')
+        WHERE booking_status IN ('pending', 'confirmed')
         AND (
             (check_in_date <= ? AND check_out_date > ?)
             OR (check_in_date < ? AND check_out_date >= ?)
@@ -170,7 +170,7 @@ $nights = calculateNights($checkIn, $checkOut);
                         <div class="room-header">
                             <div class="room-title">
                                 <h3><?php echo htmlspecialchars($room['type_name']); ?> - Room <?php echo htmlspecialchars($room['room_number']); ?></h3>
-                                <p>Capacity: <?php echo $room['capacity']; ?> guests</p>
+                                <p>Capacity: <?php echo $room['max_occupancy']; ?> guests</p>
                             </div>
                             <div class="room-price">
                                 <div class="amount"><?php echo formatCurrency($room['price_per_night']); ?></div>
@@ -183,7 +183,7 @@ $nights = calculateNights($checkIn, $checkOut);
                         </div>
                         <div class="room-footer">
                             <div class="room-capacity">
-                                👥 Fits <?php echo $room['capacity']; ?> guest<?php echo $room['capacity'] > 1 ? 's' : ''; ?>
+                                👥 Fits <?php echo $room['max_occupancy']; ?> guest<?php echo $room['max_occupancy'] > 1 ? 's' : ''; ?>
                             </div>
                             <a href="booking-create.php?room_id=<?php echo $room['room_id']; ?>&check_in=<?php echo $checkIn; ?>&check_out=<?php echo $checkOut; ?>&guests=<?php echo $guests; ?>" 
                                class="btn btn-primary">Book Now</a>

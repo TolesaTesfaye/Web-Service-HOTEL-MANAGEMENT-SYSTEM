@@ -17,7 +17,7 @@ if ($bookingId <= 0) {
 }
 
 // Get booking and verify ownership
-$stmt = $conn->prepare("SELECT * FROM bookings WHERE booking_id = ? AND user_id = ?");
+$stmt = $conn->prepare("SELECT * FROM bookings WHERE booking_id = ? AND customer_id = ?");
 $stmt->execute([$bookingId, $currentUser['user_id']]);
 $booking = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -28,7 +28,7 @@ if (!$booking) {
 }
 
 // Check if cancellable
-if (!in_array($booking['status'], ['pending', 'confirmed'])) {
+if (!in_array($booking['booking_status'], ['pending', 'confirmed'])) {
     setFlashMessage('error', 'This booking cannot be cancelled');
     header('Location: bookings.php');
     exit();
@@ -36,7 +36,7 @@ if (!in_array($booking['status'], ['pending', 'confirmed'])) {
 
 // Cancel booking
 try {
-    $stmt = $conn->prepare("UPDATE bookings SET status = 'cancelled' WHERE booking_id = ?");
+    $stmt = $conn->prepare("UPDATE bookings SET booking_status = 'cancelled' WHERE booking_id = ?");
     if ($stmt->execute([$bookingId])) {
         logActivity($currentUser['user_id'], 'CANCEL_BOOKING', "Cancelled booking #$bookingId");
         setFlashMessage('success', 'Booking cancelled successfully');

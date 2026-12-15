@@ -42,7 +42,7 @@ if (!empty($city) && !empty($checkIn) && !empty($checkOut)) {
             AND r.capacity >= ?
             AND r.room_id NOT IN (
                 SELECT room_id FROM bookings 
-                WHERE status IN ('pending', 'confirmed')
+                WHERE booking_status IN ('pending', 'confirmed')
                 AND (
                     (check_in_date <= ? AND check_out_date > ?)
                     OR (check_in_date < ? AND check_out_date >= ?)
@@ -50,7 +50,7 @@ if (!empty($city) && !empty($checkIn) && !empty($checkOut)) {
                 )
             )
             GROUP BY h.hotel_id
-            ORDER BY h.star_rating DESC, h.name
+            ORDER BY h.star_rating DESC, h.hotel_name
         ");
         $stmt->execute([
             $city, $guests,

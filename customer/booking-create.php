@@ -20,9 +20,9 @@ if ($roomId <= 0 || empty($checkIn) || empty($checkOut)) {
 }
 
 // Get room details
-$stmt = $conn->prepare("SELECT r.*, rt.type_name, rt.capacity, h.name as hotel_name, h.city, h.address
+$stmt = $conn->prepare("SELECT r.*, rt.type_name, rt.max_occupancy, h.hotel_name as hotel_name, h.city, h.address
                         FROM rooms r
-                        JOIN room_types rt ON r.type_id = rt.type_id
+                        JOIN room_types rt ON r.room_type_id = rt.room_type_id
                         JOIN hotels h ON r.hotel_id = h.hotel_id
                         WHERE r.room_id = ?");
 $stmt->execute([$roomId]);

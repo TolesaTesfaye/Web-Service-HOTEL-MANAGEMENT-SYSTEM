@@ -23,9 +23,9 @@ if (!$hotel) {
 }
 
 // Get all rooms for this hotel
-$stmt = $conn->prepare("SELECT r.*, rt.type_name, rt.capacity, rt.base_price 
+$stmt = $conn->prepare("SELECT r.*, rt.type_name, rt.max_occupancy 
                         FROM rooms r
-                        JOIN room_types rt ON r.type_id = rt.type_id
+                        JOIN room_types rt ON r.room_type_id = rt.room_type_id
                         WHERE r.hotel_id = ?
                         ORDER BY r.room_number");
 $stmt->execute([$hotel['hotel_id']]);
@@ -33,7 +33,7 @@ $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Get room types for the hotel
 $stmt = $conn->prepare("SELECT DISTINCT rt.* FROM room_types rt
-                        JOIN rooms r ON r.type_id = rt.type_id
+                        JOIN rooms r ON r.room_type_id = rt.room_type_id
                         WHERE r.hotel_id = ?");
 $stmt->execute([$hotel['hotel_id']]);
 $roomTypes = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -264,8 +264,7 @@ $roomTypes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <th>Room Number</th>
                             <th>Type</th>
                             <th>Capacity</th>
-                            <th>Base Price</th>
-                            <th>Current Price</th>
+                            <th>Price Per Night</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
@@ -275,8 +274,7 @@ $roomTypes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <tr>
                                 <td><strong><?php echo htmlspecialchars($room['room_number']); ?></strong></td>
                                 <td><?php echo htmlspecialchars($room['type_name']); ?></td>
-                                <td><?php echo $room['capacity']; ?> guests</td>
-                                <td><?php echo formatCurrency($room['base_price']); ?></td>
+                                <td><?php echo $room['max_occupancy']; ?> guests</td>
                                 <td><?php echo formatCurrency($room['price_per_night']); ?></td>
                                 <td><span class="badge badge-<?php echo strtolower($room['status']); ?>">
                                     <?php echo ucfirst($room['status']); ?>

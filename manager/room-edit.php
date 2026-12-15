@@ -29,7 +29,7 @@ if ($roomId <= 0) {
 // Get room data and verify it belongs to manager's hotel
 $stmt = $conn->prepare("SELECT r.*, rt.type_name 
                         FROM rooms r
-                        JOIN room_types rt ON r.type_id = rt.type_id
+                        JOIN room_types rt ON r.room_type_id = rt.room_type_id
                         WHERE r.room_id = ? AND r.hotel_id = ?");
 $stmt->execute([$roomId, $hotel['hotel_id']]);
 $room = $stmt->fetch(PDO::FETCH_ASSOC);

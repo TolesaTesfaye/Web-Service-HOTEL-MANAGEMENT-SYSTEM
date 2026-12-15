@@ -28,12 +28,12 @@ $stmt = $conn->query("SELECT COUNT(*) as count FROM bookings");
 $stats['total_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
 // Recent bookings
-$stmt = $conn->query("SELECT b.*, u.full_name as customer_name, h.name as hotel_name 
+$stmt = $conn->query("SELECT b.*, u.full_name as customer_name, h.hotel_name as hotel_name 
                       FROM bookings b
-                      LEFT JOIN users u ON b.user_id = u.user_id
+                      LEFT JOIN users u ON b.customer_id = u.user_id
                       LEFT JOIN rooms r ON b.room_id = r.room_id
                       LEFT JOIN hotels h ON r.hotel_id = h.hotel_id
-                      ORDER BY b.created_at DESC
+                      ORDER BY b.booking_date DESC
                       LIMIT 5");
 $recentBookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
