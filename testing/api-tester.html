@@ -3,546 +3,167 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hotel Management API Tester</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 20px;
-            min-height: 100vh;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        header {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            margin-bottom: 30px;
-            text-align: center;
-        }
-        
-        h1 {
-            color: #667eea;
-            margin-bottom: 10px;
-        }
-        
-        .subtitle {
-            color: #666;
-            font-size: 14px;
-        }
-        
-        .api-info {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            text-align: left;
-        }
-        
-        .api-info strong {
-            color: #667eea;
-        }
-        
-        .test-section {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-            margin-bottom: 20px;
-        }
-        
-        .test-section h2 {
-            color: #667eea;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #f0f0f0;
-        }
-        
-        .test-group {
-            margin-bottom: 25px;
-        }
-        
-        .test-group h3 {
-            color: #764ba2;
-            margin-bottom: 15px;
-            font-size: 18px;
-        }
-        
-        .input-group {
-            margin-bottom: 15px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: #555;
-            font-weight: 500;
-        }
-        
-        input, select, textarea {
-            width: 100%;
-            padding: 10px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-        
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 12px 25px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            transition: transform 0.2s, box-shadow 0.2s;
-            margin-right: 10px;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-        
-        .btn-secondary {
-            background: linear-gradient(135deg, #48c6ef 0%, #6f86d6 100%);
-        }
-        
-        .response-container {
-            margin-top: 20px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-        }
-        
-        .response-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        
-        .status-badge {
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        
-        .status-success {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .status-error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
-        pre {
-            background: #2d2d2d;
-            color: #f8f8f2;
-            padding: 15px;
-            border-radius: 8px;
-            overflow-x: auto;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-        
-        .hidden {
-            display: none;
-        }
-        
-        .row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-        }
-        
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #667eea;
-        }
-        
-        .spinner {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        .quick-links {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 15px;
-        }
-        
-        .quick-links a {
-            color: #667eea;
-            text-decoration: none;
-            padding: 8px 15px;
-            background: #f0f0f0;
-            border-radius: 5px;
-            font-size: 13px;
-            transition: background 0.3s;
-        }
-        
-        .quick-links a:hover {
-            background: #e0e0e0;
-        }
-    </style>
+    <meta name="theme-color" content="#080F1B">
+    <meta name="description" content="Explore and test the LUXESTAY hotel management REST API.">
+    <title>API Testing Studio — LUXESTAY</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/homepage-variables.css">
+    <link rel="stylesheet" href="../assets/css/api-tester.css">
+    <script src="../assets/js/api-tester.js" defer></script>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🏨 Hotel Management API Tester</h1>
-            <p class="subtitle">Tourism Management System - REST API Testing Interface</p>
-            <div class="api-info">
-                <strong>Base URL:</strong> http://localhost/HotelManagementSystem/api/<br>
-                <strong>Format:</strong> JSON<br>
-                <strong>Status:</strong> <span style="color: #28a745;">● Live</span>
+    <a class="skip-link" href="#main-content">Skip to API tools</a>
+    <header class="api-header" id="top">
+        <nav class="api-nav page-width" aria-label="Main navigation">
+            <a class="brand" href="../index.php" aria-label="LUXESTAY homepage">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span>
+                <span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.php">Platform home</a>
+                <a href="../api/index.php" target="_blank" rel="noopener">API documentation <span aria-hidden="true">↗</span></a>
+                <a class="nav-current" href="#top" aria-current="page">API testing</a>
             </div>
-            <div class="quick-links">
-                <a href="http://localhost/HotelManagementSystem/api/index.php" target="_blank">📚 API Documentation</a>
-                <a href="http://localhost/HotelManagementSystem/api/hotels.php" target="_blank">🏨 View Hotels</a>
-                <a href="#" onclick="loadAllHotels(); return false;">🔄 Load Hotels</a>
-            </div>
-        </header>
+            <a class="nav-back" href="../index.php"><span aria-hidden="true">←</span> Back to platform</a>
+        </nav>
+    </header>
 
-        <!-- Test Section 1: Hotels API -->
-        <div class="test-section">
-            <h2>1️⃣ Hotels API</h2>
-            
-            <div class="test-group">
-                <h3>Get All Hotels</h3>
-                <button class="btn" onclick="testGetAllHotels()">Get All Hotels</button>
-                <div id="hotels-response" class="hidden"></div>
-            </div>
-            
-            <div class="test-group">
-                <h3>Get Hotel by ID</h3>
-                <div class="row">
-                    <div class="input-group">
-                        <label>Hotel ID:</label>
-                        <input type="number" id="hotel-id" value="1" min="1">
+    <main id="main-content">
+        <section class="studio-hero">
+            <div class="hero-grid-pattern" aria-hidden="true"></div>
+            <div class="hero-orb hero-orb-one" aria-hidden="true"></div>
+            <div class="hero-orb hero-orb-two" aria-hidden="true"></div>
+            <div class="page-width hero-content">
+                <div class="hero-copy" data-reveal>
+                    <div class="eyebrow"><span></span> DEVELOPER WORKSPACE</div>
+                    <h1>Explore the API.<br><span>Build with confidence.</span></h1>
+                    <p>Send requests to the LUXESTAY hotel service and inspect the JSON responses. Choose an endpoint, provide the details and run a test.</p>
+                    <div class="hero-actions">
+                        <a class="button button-primary" href="#endpoint-list">Explore endpoints <span aria-hidden="true">↓</span></a>
+                        <a class="button button-quiet" href="../api/index.php" target="_blank" rel="noopener">Read API documentation <span aria-hidden="true">↗</span></a>
                     </div>
                 </div>
-                <button class="btn" onclick="testGetHotelById()">Get Hotel Details</button>
-                <div id="hotel-by-id-response" class="hidden"></div>
+                <div class="hero-console" data-reveal data-reveal-delay="120" role="group" aria-label="REST API connection details">
+                    <div class="console-top"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span>CONNECTION DETAILS</span><span class="json-chip">JSON</span></div>
+                    <div class="console-content">
+                        <span class="console-label">API BASE URL</span>
+                        <code id="api-base-display">../api/</code>
+                        <div class="console-divider"></div>
+                        <div class="console-meta"><span><i class="protocol-dot"></i> HTTP REST</span><span>Same application origin</span></div>
+                        <button class="copy-base-button" type="button" data-copy-api><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Copy base URL</span></button>
+                    </div>
+                </div>
             </div>
-            
-            <div class="test-group">
-                <h3>Search Hotels by City</h3>
-                <div class="row">
-                    <div class="input-group">
-                        <label>City:</label>
-                        <select id="city-search">
-                            <option value="Addis Ababa">Addis Ababa</option>
-                            <option value="Bahir Dar">Bahir Dar</option>
-                            <option value="Gondar">Gondar</option>
-                            <option value="Hawassa">Hawassa</option>
-                            <option value="Axum">Axum</option>
-                        </select>
-                    </div>
+            <div class="page-width hero-footer"><span>HOTELS</span><i></i><span>ROOMS</span><i></i><span>AVAILABILITY</span><i></i><span>RESERVATIONS</span><a href="#endpoint-list">Jump to endpoint library <span aria-hidden="true">↓</span></a></div>
+        </section>
+
+        <section class="workspace page-width" id="endpoint-list" aria-label="API endpoint testing workspace">
+            <nav class="endpoint-sidebar" aria-label="Endpoint navigation">
+                <div class="sidebar-label">ENDPOINT LIBRARY</div>
+                <a class="sidebar-link is-active" href="#hotels"><span class="sidebar-icon icon-property"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7"/></svg></span><span>Hotels<small>3 requests</small></span><span class="sidebar-chevron">›</span></a>
+                <a class="sidebar-link" href="#availability"><span class="sidebar-icon icon-availability"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Availability<small>1 request</small></span><span class="sidebar-chevron">›</span></a>
+                <a class="sidebar-link" href="#bookings"><span class="sidebar-icon icon-bookings"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span>Bookings<small>2 requests</small></span><span class="sidebar-chevron">›</span></a>
+                <a class="sidebar-link" href="#rooms"><span class="sidebar-icon icon-rooms"><svg viewBox="0 0 24 24"><path d="M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8M2 20h20M5 10V7a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3M12 10V7a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3"/></svg></span><span>Rooms<small>1 request</small></span><span class="sidebar-chevron">›</span></a>
+                <div class="sidebar-note"><span class="note-symbol">i</span><p>Requests are sent to this site's API. Booking creation can write a reservation to your database.</p><a href="../api/index.php" target="_blank" rel="noopener">Review API details <span aria-hidden="true">↗</span></a></div>
+            </nav>
+
+            <div class="endpoint-content">
+                <div class="content-heading" data-reveal>
+                    <div><span class="section-kicker">REQUEST BUILDER</span><h2>Endpoint library</h2><p>Use the forms below to make requests and inspect the returned JSON.</p></div>
+                    <a class="docs-link" href="../api/index.php" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg> API reference</a>
                 </div>
-                <button class="btn" onclick="testSearchByCity()">Search Hotels</button>
-                <div id="city-search-response" class="hidden"></div>
+
+                <section class="endpoint-section" id="hotels" aria-labelledby="hotels-title" data-reveal>
+                    <div class="section-title-row"><div class="section-number">01</div><div><span class="section-kicker">PROPERTY DATA</span><h3 id="hotels-title">Hotels</h3></div><span class="section-route">/hotels.php</span></div>
+                    <div class="operation-grid">
+                        <article class="operation-card">
+                            <div class="operation-heading"><span class="method-badge method-get">GET</span><span class="operation-path">/hotels.php</span><span class="operation-mark" aria-hidden="true">↗</span></div>
+                            <h4>List all hotels</h4><p>Retrieve hotel records from the service.</p>
+                            <button class="run-button" type="button" onclick="testGetAllHotels()" aria-controls="hotels-response"><span>Send request</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                            <a class="raw-link" href="../api/hotels.php" target="_blank" rel="noopener">Open raw endpoint <span aria-hidden="true">↗</span></a>
+                            <div id="hotels-response" class="response-slot hidden" aria-live="polite"></div>
+                        </article>
+                        <article class="operation-card">
+                            <div class="operation-heading"><span class="method-badge method-get">GET</span><span class="operation-path">/hotels.php?id={id}</span><span class="operation-mark" aria-hidden="true">↗</span></div>
+                            <h4>Get hotel details</h4><p>Look up a hotel using its record ID.</p>
+                            <div class="field-group"><label for="hotel-id">Hotel ID</label><input type="number" id="hotel-id" min="1" inputmode="numeric" placeholder="e.g. 1"></div>
+                            <button class="run-button" type="button" onclick="testGetHotelById()" aria-controls="hotel-by-id-response"><span>Get hotel</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                            <div id="hotel-by-id-response" class="response-slot hidden" aria-live="polite"></div>
+                        </article>
+                        <article class="operation-card">
+                            <div class="operation-heading"><span class="method-badge method-get">GET</span><span class="operation-path">/hotels.php?city={city}</span><span class="operation-mark" aria-hidden="true">↗</span></div>
+                            <h4>Search by city</h4><p>Filter hotel results by a city name.</p>
+                            <div class="field-group"><label for="city-search">City</label><select id="city-search"><option value="Addis Ababa">Addis Ababa</option><option value="Bahir Dar">Bahir Dar</option><option value="Gondar">Gondar</option><option value="Hawassa">Hawassa</option><option value="Axum">Axum</option></select></div>
+                            <button class="run-button" type="button" onclick="testSearchByCity()" aria-controls="city-search-response"><span>Search hotels</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                            <div id="city-search-response" class="response-slot hidden" aria-live="polite"></div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="endpoint-section" id="availability" aria-labelledby="availability-title" data-reveal>
+                    <div class="section-title-row"><div class="section-number">02</div><div><span class="section-kicker">ROOM SEARCH</span><h3 id="availability-title">Availability</h3></div><span class="section-route">/availability.php</span></div>
+                    <article class="operation-card operation-wide">
+                        <div class="operation-heading"><span class="method-badge method-get">GET</span><span class="operation-path">/availability.php?check_in={date}&amp;check_out={date}</span><span class="operation-mark" aria-hidden="true">↗</span></div>
+                        <div class="operation-intro"><div><h4>Check room availability</h4><p>Find available rooms for the selected stay dates.</p></div><span class="optional-tag">HOTEL ID OPTIONAL</span></div>
+                        <div class="field-grid field-grid-three">
+                            <div class="field-group"><label for="avail-hotel-id">Hotel ID <span>optional</span></label><input type="number" id="avail-hotel-id" min="1" inputmode="numeric" placeholder="Any hotel"></div>
+                            <div class="field-group"><label for="check-in">Check-in date</label><input type="date" id="check-in" required></div>
+                            <div class="field-group"><label for="check-out">Check-out date</label><input type="date" id="check-out" required></div>
+                        </div>
+                        <button class="run-button" type="button" onclick="testCheckAvailability()" aria-controls="availability-response"><span>Check availability</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                        <div id="availability-response" class="response-slot hidden" aria-live="polite"></div>
+                    </article>
+                </section>
+
+                <section class="endpoint-section" id="bookings" aria-labelledby="bookings-title" data-reveal>
+                    <div class="section-title-row"><div class="section-number">03</div><div><span class="section-kicker">GUEST JOURNEY</span><h3 id="bookings-title">Bookings</h3></div><span class="section-route">/bookings.php</span></div>
+                    <div class="operation-grid booking-grid">
+                        <article class="operation-card operation-create">
+                            <div class="operation-heading"><span class="method-badge method-post">POST</span><span class="operation-path">/bookings.php</span><span class="operation-mark" aria-hidden="true">↗</span></div>
+                            <h4>Create a booking</h4><p>Submit a reservation request as JSON.</p>
+                            <div class="write-warning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg><span>This request can create a real reservation in the connected database.</span></div>
+                            <div class="field-group"><label for="customer-name">Customer name</label><input type="text" id="customer-name" autocomplete="name" placeholder="Enter a test customer name"></div>
+                            <div class="field-group"><label for="customer-email">Customer email</label><input type="email" id="customer-email" autocomplete="email" placeholder="test@example.com"></div>
+                            <div class="field-group"><label for="customer-phone">Customer phone <span>optional</span></label><input type="tel" id="customer-phone" autocomplete="tel" placeholder="+251…"></div>
+                            <div class="field-grid field-grid-two">
+                                <div class="field-group"><label for="booking-room-id">Room ID</label><input type="number" id="booking-room-id" min="1" inputmode="numeric" placeholder="e.g. 1"></div>
+                                <div class="field-group"><label for="num-guests">Guests</label><input type="number" id="num-guests" min="1" value="1"></div>
+                                <div class="field-group"><label for="booking-check-in">Check-in</label><input type="date" id="booking-check-in" required></div>
+                                <div class="field-group"><label for="booking-check-out">Check-out</label><input type="date" id="booking-check-out" required></div>
+                            </div>
+                            <div class="field-group"><label for="special-requests">Special requests <span>optional</span></label><textarea id="special-requests" rows="3" placeholder="Add any notes for this test booking"></textarea></div>
+                            <button class="run-button run-button-post" type="button" onclick="testCreateBooking()" aria-controls="booking-response"><span>Send booking request</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                            <div id="booking-response" class="response-slot hidden" aria-live="polite"></div>
+                        </article>
+                        <article class="operation-card">
+                            <div class="operation-heading"><span class="method-badge method-get">GET</span><span class="operation-path">/bookings.php?id={id}</span><span class="operation-mark" aria-hidden="true">↗</span></div>
+                            <h4>Get booking details</h4><p>Retrieve a reservation using its booking ID.</p>
+                            <div class="field-group"><label for="get-booking-id">Booking ID</label><input type="number" id="get-booking-id" min="1" inputmode="numeric" placeholder="e.g. 1"></div>
+                            <button class="run-button" type="button" onclick="testGetBooking()" aria-controls="get-booking-response"><span>Get booking</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                            <div id="get-booking-response" class="response-slot hidden" aria-live="polite"></div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="endpoint-section" id="rooms" aria-labelledby="rooms-title" data-reveal>
+                    <div class="section-title-row"><div class="section-number">04</div><div><span class="section-kicker">ROOM INVENTORY</span><h3 id="rooms-title">Rooms</h3></div><span class="section-route">/rooms.php</span></div>
+                    <article class="operation-card operation-wide">
+                        <div class="operation-heading"><span class="method-badge method-get">GET</span><span class="operation-path">/rooms.php?hotel_id={id}</span><span class="operation-mark" aria-hidden="true">↗</span></div>
+                        <h4>List rooms by hotel</h4><p>Retrieve the rooms associated with a hotel record.</p>
+                        <div class="field-group compact-field"><label for="rooms-hotel-id">Hotel ID</label><input type="number" id="rooms-hotel-id" min="1" inputmode="numeric" placeholder="e.g. 1"></div>
+                        <button class="run-button" type="button" onclick="testGetRoomsByHotel()" aria-controls="rooms-response"><span>Get rooms</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                        <div id="rooms-response" class="response-slot hidden" aria-live="polite"></div>
+                    </article>
+                </section>
+
+                <div class="workspace-note"><span class="note-symbol">i</span><p>Use the API documentation for request parameters, authorization requirements and response formats. Avoid creating test bookings in a production database.</p><a href="../api/index.php" target="_blank" rel="noopener">Open documentation <span aria-hidden="true">↗</span></a></div>
             </div>
-        </div>
+        </section>
+    </main>
 
-        <!-- Test Section 2: Availability API -->
-        <div class="test-section">
-            <h2>2️⃣ Room Availability API</h2>
-            
-            <div class="test-group">
-                <h3>Check Room Availability</h3>
-                <div class="row">
-                    <div class="input-group">
-                        <label>Hotel ID (optional):</label>
-                        <input type="number" id="avail-hotel-id" value="1" min="1">
-                    </div>
-                    <div class="input-group">
-                        <label>Check-in Date:</label>
-                        <input type="date" id="check-in" value="">
-                    </div>
-                    <div class="input-group">
-                        <label>Check-out Date:</label>
-                        <input type="date" id="check-out" value="">
-                    </div>
-                </div>
-                <button class="btn" onclick="testCheckAvailability()">Check Availability</button>
-                <div id="availability-response" class="hidden"></div>
-            </div>
-        </div>
-
-        <!-- Test Section 3: Bookings API -->
-        <div class="test-section">
-            <h2>3️⃣ Bookings API</h2>
-            
-            <div class="test-group">
-                <h3>Create New Booking</h3>
-                <div class="row">
-                    <div class="input-group">
-                        <label>Customer Name:</label>
-                        <input type="text" id="customer-name" value="Test Customer" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Customer Email:</label>
-                        <input type="email" id="customer-email" value="test@example.com" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Customer Phone:</label>
-                        <input type="tel" id="customer-phone" value="+251-911-999999">
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="input-group">
-                        <label>Room ID:</label>
-                        <input type="number" id="booking-room-id" value="1" min="1" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Check-in Date:</label>
-                        <input type="date" id="booking-check-in" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Check-out Date:</label>
-                        <input type="date" id="booking-check-out" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Number of Guests:</label>
-                        <input type="number" id="num-guests" value="2" min="1">
-                    </div>
-                </div>
-                <div class="input-group">
-                    <label>Special Requests:</label>
-                    <textarea id="special-requests" rows="2" placeholder="Any special requests..."></textarea>
-                </div>
-                <button class="btn" onclick="testCreateBooking()">Create Booking</button>
-                <div id="booking-response" class="hidden"></div>
-            </div>
-            
-            <div class="test-group">
-                <h3>Get Booking Details</h3>
-                <div class="row">
-                    <div class="input-group">
-                        <label>Booking ID:</label>
-                        <input type="number" id="get-booking-id" value="1" min="1">
-                    </div>
-                </div>
-                <button class="btn" onclick="testGetBooking()">Get Booking</button>
-                <div id="get-booking-response" class="hidden"></div>
-            </div>
-        </div>
-
-        <!-- Test Section 4: Rooms API -->
-        <div class="test-section">
-            <h2>4️⃣ Rooms API</h2>
-            
-            <div class="test-group">
-                <h3>Get Rooms by Hotel</h3>
-                <div class="row">
-                    <div class="input-group">
-                        <label>Hotel ID:</label>
-                        <input type="number" id="rooms-hotel-id" value="1" min="1">
-                    </div>
-                </div>
-                <button class="btn" onclick="testGetRoomsByHotel()">Get Rooms</button>
-                <div id="rooms-response" class="hidden"></div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Set default dates (7 days from now to 10 days from now)
-        const today = new Date();
-        const checkIn = new Date(today);
-        checkIn.setDate(today.getDate() + 7);
-        const checkOut = new Date(checkIn);
-        checkOut.setDate(checkIn.getDate() + 3);
-        
-        document.getElementById('check-in').value = checkIn.toISOString().split('T')[0];
-        document.getElementById('check-out').value = checkOut.toISOString().split('T')[0];
-        document.getElementById('booking-check-in').value = checkIn.toISOString().split('T')[0];
-        document.getElementById('booking-check-out').value = checkOut.toISOString().split('T')[0];
-
-        const API_BASE = 'http://localhost/HotelManagementSystem/api/';
-
-        function showResponse(elementId, data, success = true) {
-            const element = document.getElementById(elementId);
-            element.classList.remove('hidden');
-            
-            const statusClass = success ? 'status-success' : 'status-error';
-            const statusText = success ? 'Success' : 'Error';
-            
-            element.innerHTML = `
-                <div class="response-container">
-                    <div class="response-header">
-                        <strong>Response:</strong>
-                        <span class="status-badge ${statusClass}">${statusText}</span>
-                    </div>
-                    <pre>${JSON.stringify(data, null, 2)}</pre>
-                </div>
-            `;
-        }
-
-        function showLoading(elementId) {
-            const element = document.getElementById(elementId);
-            element.classList.remove('hidden');
-            element.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading...</p></div>';
-        }
-
-        async function testGetAllHotels() {
-            showLoading('hotels-response');
-            try {
-                const response = await fetch(API_BASE + 'hotels.php');
-                const data = await response.json();
-                showResponse('hotels-response', data, data.success);
-            } catch (error) {
-                showResponse('hotels-response', { error: error.message }, false);
-            }
-        }
-
-        async function testGetHotelById() {
-            const hotelId = document.getElementById('hotel-id').value;
-            showLoading('hotel-by-id-response');
-            
-            try {
-                const response = await fetch(API_BASE + 'hotels.php?id=' + hotelId);
-                const data = await response.json();
-                showResponse('hotel-by-id-response', data, data.success);
-            } catch (error) {
-                showResponse('hotel-by-id-response', { error: error.message }, false);
-            }
-        }
-
-        async function testSearchByCity() {
-            const city = document.getElementById('city-search').value;
-            showLoading('city-search-response');
-            
-            try {
-                const response = await fetch(API_BASE + 'hotels.php?city=' + encodeURIComponent(city));
-                const data = await response.json();
-                showResponse('city-search-response', data, data.success);
-            } catch (error) {
-                showResponse('city-search-response', { error: error.message }, false);
-            }
-        }
-
-        async function testCheckAvailability() {
-            const hotelId = document.getElementById('avail-hotel-id').value;
-            const checkIn = document.getElementById('check-in').value;
-            const checkOut = document.getElementById('check-out').value;
-            
-            if (!checkIn || !checkOut) {
-                alert('Please select check-in and check-out dates');
-                return;
-            }
-            
-            showLoading('availability-response');
-            
-            try {
-                const url = `${API_BASE}availability.php?hotel_id=${hotelId}&check_in=${checkIn}&check_out=${checkOut}`;
-                const response = await fetch(url);
-                const data = await response.json();
-                showResponse('availability-response', data, data.success);
-            } catch (error) {
-                showResponse('availability-response', { error: error.message }, false);
-            }
-        }
-
-        async function testCreateBooking() {
-            const bookingData = {
-                customer_name: document.getElementById('customer-name').value,
-                customer_email: document.getElementById('customer-email').value,
-                customer_phone: document.getElementById('customer-phone').value,
-                room_id: parseInt(document.getElementById('booking-room-id').value),
-                check_in_date: document.getElementById('booking-check-in').value,
-                check_out_date: document.getElementById('booking-check-out').value,
-                num_guests: parseInt(document.getElementById('num-guests').value),
-                special_requests: document.getElementById('special-requests').value
-            };
-            
-            showLoading('booking-response');
-            
-            try {
-                const response = await fetch(API_BASE + 'bookings.php', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(bookingData)
-                });
-                const data = await response.json();
-                showResponse('booking-response', data, data.success);
-            } catch (error) {
-                showResponse('booking-response', { error: error.message }, false);
-            }
-        }
-
-        async function testGetBooking() {
-            const bookingId = document.getElementById('get-booking-id').value;
-            showLoading('get-booking-response');
-            
-            try {
-                const response = await fetch(API_BASE + 'bookings.php?id=' + bookingId);
-                const data = await response.json();
-                showResponse('get-booking-response', data, data.success);
-            } catch (error) {
-                showResponse('get-booking-response', { error: error.message }, false);
-            }
-        }
-
-        async function testGetRoomsByHotel() {
-            const hotelId = document.getElementById('rooms-hotel-id').value;
-            showLoading('rooms-response');
-            
-            try {
-                const response = await fetch(API_BASE + 'rooms.php?hotel_id=' + hotelId);
-                const data = await response.json();
-                showResponse('rooms-response', data, data.success);
-            } catch (error) {
-                showResponse('rooms-response', { error: error.message }, false);
-            }
-        }
-
-        function loadAllHotels() {
-            testGetAllHotels();
-        }
-
-        // Auto-load hotels on page load
-        window.addEventListener('load', function() {
-            console.log('Hotel Management API Tester Ready!');
-            console.log('Base URL:', API_BASE);
-        });
-    </script>
+    <footer class="api-footer"><div class="page-width"><a class="footer-brand" href="../index.php">LUXESTAY</a><span>Hotel Management REST API · JSON responses</span><a href="#top">Back to top ↑</a></div></footer>
 </body>
 </html>

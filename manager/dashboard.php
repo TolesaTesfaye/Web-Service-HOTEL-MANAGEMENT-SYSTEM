@@ -1,7 +1,7 @@
 <?php
 /**
  * LUXESTAY Manager Dashboard
- * Premium manager dashboard with hotel statistics and management overview
+ * Hotel-scoped operations overview using live room and reservation data.
  */
 
 require_once '../includes/functions.php';
@@ -12,400 +12,244 @@ $db = new Database();
 $conn = $db->getConnection();
 $currentUser = getCurrentUser();
 
-// Page configuration
 $pageTitle = 'Dashboard';
 $pageDescription = 'Manager dashboard overview';
+$customCSS = [
+    '../assets/css/admin-dashboard.css',
+    '../assets/css/manager-dashboard.css',
+];
 
-// Get manager's hotel assignment
-$stmt = $conn->prepare("SELECT h.*, u.full_name as manager_name 
+$stmt = $conn->prepare("SELECT h.*, u.full_name as manager_name
                         FROM hotels h
                         LEFT JOIN users u ON h.manager_id = u.user_id
                         WHERE h.manager_id = ?
                         LIMIT 1");
 $stmt->execute([$currentUser['user_id']]);
 $hotel = $stmt->fetch(PDO::FETCH_ASSOC);
+$noHotel = !$hotel;
 
-if (!$hotel) {
-    $noHotel = true;
-    $stats = [];
-} else {
-    $noHotel = false;
-    
-    // Get hotel statistics
-    $stats = [];
-    
-    // Total rooms in hotel
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM rooms WHERE hotel_id = ?");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['total_rooms'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Available rooms today
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM rooms 
-                           WHERE hotel_id = ? AND status = 'available'");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['available_rooms'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Occupied rooms
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM rooms 
-                           WHERE hotel_id = ? AND status = 'occupied'");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['occupied_rooms'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Maintenance rooms
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM rooms 
-                           WHERE hotel_id = ? AND status = 'maintenance'");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['maintenance_rooms'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Total bookings
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings b
-                           JOIN rooms r ON b.room_id = r.room_id
-                           WHERE r.hotel_id = ?");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['total_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Pending bookings
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings b
-                           JOIN rooms r ON b.room_id = r.room_id
-                           WHERE r.hotel_id = ? AND b.booking_status = 'pending'");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['pending_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Active bookings (confirmed)
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings b
-                           JOIN rooms r ON b.room_id = r.room_id
-                           WHERE r.hotel_id = ? 
-                           AND b.booking_status = 'confirmed'");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['active_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Today's check-ins
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings b
-                           JOIN rooms r ON b.room_id = r.room_id
-                           WHERE r.hotel_id = ? 
-                           AND b.booking_status = 'confirmed'
-                           AND DATE(b.check_in_date) = CURDATE()");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['todays_checkins'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Today's check-outs
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings b
-                           JOIN rooms r ON b.room_id = r.room_id
-                           WHERE r.hotel_id = ? 
-                           AND b.booking_status = 'confirmed'
-                           AND DATE(b.check_out_date) = CURDATE()");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['todays_checkouts'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // This month's revenue
-    $stmt = $conn->prepare("SELECT COALESCE(SUM(b.total_price), 0) as revenue FROM bookings b
-                           JOIN rooms r ON b.room_id = r.room_id
-                           WHERE r.hotel_id = ?
-                           AND b.booking_status IN ('confirmed', 'completed')
-                           AND MONTH(b.booking_date) = MONTH(CURDATE())
-                           AND YEAR(b.booking_date) = YEAR(CURDATE())");
-    $stmt->execute([$hotel['hotel_id']]);
-    $stats['monthly_revenue'] = $stmt->fetch(PDO::FETCH_ASSOC)['revenue'];
-    
-    // Recent bookings
-    $stmt = $conn->prepare("SELECT b.*, u.full_name as customer_name, u.email as customer_email,
-                           r.room_number, rt.type_name
-                           FROM bookings b
-                           LEFT JOIN users u ON b.customer_id = u.user_id
-                           JOIN rooms r ON b.room_id = r.room_id
-                           JOIN room_types rt ON r.room_type_id = rt.room_type_id
-                           WHERE r.hotel_id = ?
-                           ORDER BY b.booking_date DESC
-                           LIMIT 10");
-    $stmt->execute([$hotel['hotel_id']]);
-    $recentBookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    
-    // Rooms by status
-    $stmt = $conn->prepare("SELECT status, COUNT(*) as count FROM rooms 
-                           WHERE hotel_id = ?
-                           GROUP BY status");
-    $stmt->execute([$hotel['hotel_id']]);
+$stats = [];
+$recentBookings = [];
+$upcomingBookings = [];
+$roomsByStatus = [];
+$bookingsByStatus = [];
+$managerActivity = [];
+$revenueSeries = [];
+$sevenDayRevenue = 0;
+$maxDailyRevenue = 0;
+$bookingDonutStyle = 'conic-gradient(#24364D 0% 100%)';
+$bookingStatusTotal = 0;
+
+if (!$noHotel) {
+    $hotelId = (int) $hotel['hotel_id'];
+
+    $stmt = $conn->prepare("SELECT status, COUNT(*) as count FROM rooms WHERE hotel_id = ? GROUP BY status");
+    $stmt->execute([$hotelId]);
     $roomsByStatus = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    
-    // Occupancy rate
-    $stats['occupancy_rate'] = $stats['total_rooms'] > 0 
-        ? round(($stats['occupied_rooms'] / $stats['total_rooms']) * 100, 1) 
+    $stats['total_rooms'] = 0;
+    $stats['available_rooms'] = 0;
+    $stats['occupied_rooms'] = 0;
+    $stats['reserved_rooms'] = 0;
+    $stats['maintenance_rooms'] = 0;
+    foreach ($roomsByStatus as $roomStatus) {
+        $statusKey = strtolower($roomStatus['status'] ?? '');
+        $statusCount = (int) $roomStatus['count'];
+        $stats['total_rooms'] += $statusCount;
+        if (array_key_exists($statusKey . '_rooms', $stats)) {
+            $stats[$statusKey . '_rooms'] = $statusCount;
+        }
+    }
+
+    $stmt = $conn->prepare("SELECT b.booking_status, COUNT(*) as count
+                            FROM bookings b
+                            JOIN rooms r ON b.room_id = r.room_id
+                            WHERE r.hotel_id = ?
+                            GROUP BY b.booking_status");
+    $stmt->execute([$hotelId]);
+    $bookingsByStatus = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $statusTotals = [];
+    foreach ($bookingsByStatus as $statusRow) {
+        $statusTotals[strtolower($statusRow['booking_status'] ?? 'unknown')] = (int) $statusRow['count'];
+    }
+    $stats['total_bookings'] = array_sum($statusTotals);
+    $stats['pending_bookings'] = $statusTotals['pending'] ?? 0;
+    $stats['confirmed_bookings'] = $statusTotals['confirmed'] ?? 0;
+    $stats['completed_bookings'] = $statusTotals['completed'] ?? 0;
+    $stats['cancelled_bookings'] = $statusTotals['cancelled'] ?? 0;
+    $stats['active_bookings'] = $stats['pending_bookings'] + $stats['confirmed_bookings'];
+    $bookingStatusTotal = (int) $stats['total_bookings'];
+
+    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings b
+                            JOIN rooms r ON b.room_id = r.room_id
+                            WHERE r.hotel_id = ? AND b.booking_status = 'confirmed'
+                            AND DATE(b.check_in_date) = CURDATE()");
+    $stmt->execute([$hotelId]);
+    $stats['todays_checkins'] = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+
+    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings b
+                            JOIN rooms r ON b.room_id = r.room_id
+                            WHERE r.hotel_id = ? AND b.booking_status = 'confirmed'
+                            AND DATE(b.check_out_date) = CURDATE()");
+    $stmt->execute([$hotelId]);
+    $stats['todays_checkouts'] = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+
+    $stmt = $conn->prepare("SELECT COALESCE(SUM(b.total_price), 0) as revenue
+                            FROM bookings b
+                            JOIN rooms r ON b.room_id = r.room_id
+                            WHERE r.hotel_id = ?
+                            AND b.booking_status IN ('confirmed', 'completed')
+                            AND MONTH(b.booking_date) = MONTH(CURDATE())
+                            AND YEAR(b.booking_date) = YEAR(CURDATE())");
+    $stmt->execute([$hotelId]);
+    $stats['monthly_revenue'] = (float) $stmt->fetch(PDO::FETCH_ASSOC)['revenue'];
+
+    $stats['occupancy_rate'] = $stats['total_rooms'] > 0
+        ? round(($stats['occupied_rooms'] / $stats['total_rooms']) * 100, 1)
         : 0;
+
+    $stmt = $conn->prepare("SELECT b.*, u.full_name as customer_name, u.email as customer_email,
+                            r.room_number, rt.type_name
+                            FROM bookings b
+                            LEFT JOIN users u ON b.customer_id = u.user_id
+                            JOIN rooms r ON b.room_id = r.room_id
+                            JOIN room_types rt ON r.room_type_id = rt.room_type_id
+                            WHERE r.hotel_id = ?
+                            ORDER BY b.booking_date DESC
+                            LIMIT 8");
+    $stmt->execute([$hotelId]);
+    $recentBookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $stmt = $conn->prepare("SELECT b.booking_id, b.check_in_date, b.check_out_date, b.num_guests,
+                            b.booking_status, u.full_name as customer_name, r.room_number, rt.type_name
+                            FROM bookings b
+                            LEFT JOIN users u ON b.customer_id = u.user_id
+                            JOIN rooms r ON b.room_id = r.room_id
+                            JOIN room_types rt ON r.room_type_id = rt.room_type_id
+                            WHERE r.hotel_id = ?
+                            AND b.booking_status IN ('pending', 'confirmed')
+                            AND b.check_in_date >= CURDATE()
+                            ORDER BY b.check_in_date ASC
+                            LIMIT 5");
+    $stmt->execute([$hotelId]);
+    $upcomingBookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Revenue by booking date for the last seven days; missing dates remain zero.
+    $stmt = $conn->prepare("SELECT DATE(b.booking_date) as day,
+                            COALESCE(SUM(CASE WHEN b.booking_status IN ('confirmed', 'completed') THEN b.total_price ELSE 0 END), 0) as revenue
+                            FROM bookings b
+                            JOIN rooms r ON b.room_id = r.room_id
+                            WHERE r.hotel_id = ? AND b.booking_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+                            GROUP BY DATE(b.booking_date)
+                            ORDER BY day ASC");
+    $stmt->execute([$hotelId]);
+    $revenueByDate = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $revenueRow) {
+        $revenueByDate[$revenueRow['day']] = (float) $revenueRow['revenue'];
+    }
+    $today = new DateTimeImmutable('today');
+    for ($daysAgo = 6; $daysAgo >= 0; $daysAgo--) {
+        $day = $today->modify('-' . $daysAgo . ' days');
+        $dateKey = $day->format('Y-m-d');
+        $revenueSeries[] = [
+            'date_label' => $day->format('M j'),
+            'day_label' => $day->format('D'),
+            'revenue' => $revenueByDate[$dateKey] ?? 0,
+        ];
+    }
+    $sevenDayRevenue = array_sum(array_column($revenueSeries, 'revenue'));
+    $maxDailyRevenue = max(array_column($revenueSeries, 'revenue') ?: [0]);
+
+    $stmt = $conn->prepare("SELECT action, description, created_at
+                            FROM activity_logs
+                            WHERE user_id = ?
+                            ORDER BY created_at DESC
+                            LIMIT 5");
+    $stmt->execute([$currentUser['user_id']]);
+    $managerActivity = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// Include LUXESTAY layout components
+$statusColors = [
+    'confirmed' => '#10B981',
+    'pending' => '#F59E0B',
+    'completed' => '#2684FF',
+    'cancelled' => '#EF4444',
+];
+$donutSegments = [];
+$donutOffset = 0;
+foreach ($bookingsByStatus as $statusRow) {
+    $statusKey = strtolower($statusRow['booking_status'] ?? 'unknown');
+    $statusCount = (int) $statusRow['count'];
+    if ($statusCount < 1 || $bookingStatusTotal < 1) continue;
+    $segmentEnd = $donutOffset + ($statusCount / $bookingStatusTotal * 100);
+    $color = $statusColors[$statusKey] ?? '#64748B';
+    $donutSegments[] = $color . ' ' . number_format($donutOffset, 2, '.', '') . '% ' . number_format($segmentEnd, 2, '.', '') . '%';
+    $donutOffset = $segmentEnd;
+}
+if ($donutSegments) {
+    $bookingDonutStyle = 'conic-gradient(' . implode(', ', $donutSegments) . ')';
+}
+
+// Include the shared manager shell and page-specific dashboard styles.
 include_once '../components/layout/manager-header.php';
 include_once '../components/layout/manager-sidebar.php';
 include_once '../components/layout/manager-topbar.php';
-include_once '../components/ui/stat-card.php';
 ?>
 
-<!-- Main Content -->
-<main class="main-content">
-    
+<main class="main-content admin-dashboard manager-dashboard" id="main-content">
     <?php if ($noHotel): ?>
-        <!-- No Hotel Assigned Alert -->
-        <div class="alert alert-warning">
-            <div class="alert-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
-                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
-            </div>
-            <div>
-                <div class="alert-title">No Hotel Assigned</div>
-                <div class="alert-message">You are not currently assigned to manage any hotel. Please contact the administrator.</div>
-            </div>
-        </div>
+        <section class="manager-no-hotel"><span class="manager-empty-icon"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></span><span class="dashboard-eyebrow"><i></i> HOTEL ASSIGNMENT</span><h1>No hotel assigned yet.</h1><p>Your manager account isn’t linked to a property. Please ask an administrator to assign a hotel to your account.</p><a href="../auth/logout.php" class="manager-dashboard-link">Sign out <span aria-hidden="true">↗</span></a></section>
     <?php else: ?>
-        
-        <!-- Page Header -->
-        <div class="page-header">
-            <div>
-                <h1 class="page-title">Dashboard Overview</h1>
-                <p class="page-subtitle">Welcome back, <?php echo htmlspecialchars($currentUser['full_name']); ?></p>
-            </div>
-            <div class="page-actions">
-                <a href="rooms.php" class="btn btn-primary">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <path d="M9 22V12h6v10"></path>
-                    </svg>
-                    Manage Rooms
-                </a>
-            </div>
-        </div>
+        <section class="manager-welcome" aria-labelledby="manager-dashboard-heading">
+            <div><span class="dashboard-eyebrow"><i></i> MANAGER / OPERATIONS</span><h1 id="manager-dashboard-heading">Welcome back, <?php echo htmlspecialchars($currentUser['full_name'] ?? 'Manager', ENT_QUOTES, 'UTF-8'); ?><span>.</span></h1><p>Your operations overview for <strong><?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></strong>.</p></div>
+            <div class="manager-welcome-actions"><span class="manager-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><?php echo date('l, F j, Y'); ?></span><button type="button" class="manager-refresh" onclick="window.location.reload()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>Refresh</button></div>
+        </section>
 
-        <!-- Hotel Info Card -->
-        <div class="card" style="margin-bottom: var(--space-6); background: linear-gradient(135deg, var(--primary-navy) 0%, #1a3a5a 100%); color: white;">
-            <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: var(--space-6);">
-                <div style="flex: 1; min-width: 300px;">
-                    <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
-                        <div style="width: 56px; height: 56px; background: var(--gold-accent); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; font-size: 1.75rem;">
-                            🏨
-                        </div>
-                        <div>
-                            <h2 style="font-size: 1.5rem; margin-bottom: var(--space-1); color: white;"><?php echo htmlspecialchars($hotel['hotel_name']); ?></h2>
-                            <div style="color: var(--gold-accent); font-weight: 500;">
-                                <?php echo str_repeat('⭐', $hotel['star_rating']); ?> <?php echo $hotel['star_rating']; ?>-Star Hotel
-                            </div>
-                        </div>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); margin-top: var(--space-4);">
-                        <div>
-                            <div style="display: flex; align-items: center; gap: var(--space-2); color: rgba(255,255,255,0.7); font-size: 0.875rem; margin-bottom: var(--space-1);">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                    <circle cx="12" cy="10" r="3"></circle>
-                                </svg>
-                                Location
-                            </div>
-                            <div style="font-weight: 500;"><?php echo htmlspecialchars($hotel['city'] ?? 'N/A'); ?></div>
-                            <div style="font-size: 0.875rem; color: rgba(255,255,255,0.8);"><?php echo htmlspecialchars($hotel['address'] ?? 'N/A'); ?></div>
-                        </div>
-                        <div>
-                            <div style="display: flex; align-items: center; gap: var(--space-2); color: rgba(255,255,255,0.7); font-size: 0.875rem; margin-bottom: var(--space-1);">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                                </svg>
-                                Contact
-                            </div>
-                            <div style="font-weight: 500;"><?php echo htmlspecialchars($hotel['phone'] ?? 'N/A'); ?></div>
-                            <div style="font-size: 0.875rem; color: rgba(255,255,255,0.8);"><?php echo htmlspecialchars($hotel['email'] ?? 'N/A'); ?></div>
-                        </div>
-                    </div>
-                </div>
-                <div style="text-align: center; padding: var(--space-4); background: rgba(255,255,255,0.1); border-radius: var(--radius-lg); min-width: 180px;">
-                    <div style="font-size: 0.875rem; color: rgba(255,255,255,0.7); margin-bottom: var(--space-2);">Occupancy Rate</div>
-                    <div style="font-size: 3rem; font-weight: 700; color: var(--gold-accent); line-height: 1;"><?php echo $stats['occupancy_rate']; ?>%</div>
-                    <div style="font-size: 0.875rem; color: rgba(255,255,255,0.8); margin-top: var(--space-2);">
-                        <?php echo $stats['occupied_rooms']; ?> of <?php echo $stats['total_rooms']; ?> rooms
-                    </div>
-                </div>
-            </div>
-        </div>
+        <section class="manager-hotel-banner" aria-label="Managed property summary"><span class="manager-hotel-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7M8 10h.01M12 10h.01M16 10h.01"/></svg></span><span class="manager-hotel-copy"><small>MANAGED PROPERTY</small><strong><?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></strong><span><?php echo htmlspecialchars(implode(', ', array_filter([$hotel['city'] ?? '', $hotel['country'] ?? ''])), ENT_QUOTES, 'UTF-8'); ?></span></span><span class="hotel-listing-status listing-<?php echo htmlspecialchars(strtolower($hotel['status'] ?? 'unknown'), ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars(ucfirst($hotel['status'] ?? 'Unknown'), ENT_QUOTES, 'UTF-8'); ?></span><a href="hotel-info.php" class="manager-hotel-link">Hotel information <span aria-hidden="true">↗</span></a></section>
 
-        <!-- Statistics Grid -->
-        <div class="stats-grid" style="margin-bottom: var(--space-6);">
-            <?php
-            renderStatCard([
-                'icon' => '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                            <path d="M9 22V12h6v10"></path>
-                          </svg>',
-                'value' => $stats['total_rooms'],
-                'label' => 'Total Rooms',
-                'sublabel' => 'All rooms in hotel',
-                'variant' => 'primary'
-            ]);
-            
-            renderStatCard([
-                'icon' => '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                          </svg>',
-                'value' => $stats['available_rooms'],
-                'label' => 'Available Now',
-                'sublabel' => 'Ready to book',
-                'variant' => 'success'
-            ]);
-            
-            renderStatCard([
-                'icon' => '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                          </svg>',
-                'value' => $stats['occupied_rooms'],
-                'label' => 'Occupied',
-                'sublabel' => 'Currently in use',
-                'variant' => 'warning'
-            ]);
-            
-            renderStatCard([
-                'icon' => '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
-                          </svg>',
-                'value' => $stats['pending_bookings'],
-                'label' => 'Pending Bookings',
-                'sublabel' => 'Awaiting confirmation',
-                'variant' => 'info'
-            ]);
-            ?>
-        </div>
+        <section class="manager-kpi-grid" aria-label="Hotel operations statistics">
+            <article class="manager-kpi kpi-blue"><span class="manager-kpi-icon"><svg viewBox="0 0 24 24"><path d="M3 20V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11M2 20h20M6 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg></span><span class="manager-kpi-tag">INVENTORY</span><strong><?php echo number_format((int) $stats['total_rooms']); ?></strong><span class="manager-kpi-label">Total rooms</span><small>Across your property</small></article>
+            <article class="manager-kpi kpi-green"><span class="manager-kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><span class="manager-kpi-tag">READY TO BOOK</span><strong><?php echo number_format((int) $stats['available_rooms']); ?></strong><span class="manager-kpi-label">Available rooms</span><small>Current room status</small></article>
+            <article class="manager-kpi kpi-violet"><span class="manager-kpi-icon"><svg viewBox="0 0 24 24"><path d="M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8M2 20h20M5 10V7a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3"/></svg></span><span class="manager-kpi-tag">IN USE</span><strong><?php echo number_format((int) $stats['occupied_rooms']); ?></strong><span class="manager-kpi-label">Occupied rooms</span><small><?php echo htmlspecialchars(number_format((float) $stats['occupancy_rate'], 1), ENT_QUOTES, 'UTF-8'); ?>% room occupancy</small></article>
+            <article class="manager-kpi kpi-amber"><span class="manager-kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="manager-kpi-tag">NEEDS REVIEW</span><strong><?php echo number_format((int) $stats['pending_bookings']); ?></strong><span class="manager-kpi-label">Pending bookings</span><small>Awaiting confirmation</small></article>
+            <article class="manager-kpi kpi-cyan"><span class="manager-kpi-icon"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></span><span class="manager-kpi-tag">TODAY</span><strong><?php echo number_format((int) $stats['todays_checkins']); ?></strong><span class="manager-kpi-label">Check-ins</span><small>Confirmed arrivals today</small></article>
+            <article class="manager-kpi kpi-gold"><span class="manager-kpi-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="manager-kpi-tag">THIS MONTH</span><strong class="manager-kpi-currency">ETB <?php echo number_format((float) $stats['monthly_revenue'], 0); ?></strong><span class="manager-kpi-label">Booking value</span><small>Confirmed and completed</small></article>
+        </section>
 
-        <!-- Today's Activity -->
-        <div class="grid grid-cols-1 lg:grid-cols-3" style="margin-bottom: var(--space-6); display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-4);">
-            <div class="card">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
-                    <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--text-primary);">Today's Check-ins</h3>
-                    <div style="width: 40px; height: 40px; background: var(--success-light); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--success);">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                            <polyline points="10 17 15 12 10 7"></polyline>
-                            <line x1="15" y1="12" x2="3" y2="12"></line>
-                        </svg>
-                    </div>
-                </div>
-                <div style="font-size: 2.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-2);">
-                    <?php echo $stats['todays_checkins']; ?>
-                </div>
-                <div style="color: var(--text-secondary); font-size: 0.875rem;">Guests arriving today</div>
-            </div>
+        <section class="manager-analytics-grid" aria-label="Hotel booking and room analytics">
+            <article class="manager-panel manager-revenue-panel"><div class="manager-panel-heading"><div><span class="manager-panel-kicker">BOOKING VALUE</span><h2>Last 7 days</h2><p>Confirmed and completed bookings by booking date</p></div><span class="manager-period">7 DAYS</span></div><div class="manager-chart-summary"><strong>ETB <?php echo number_format((float) $sevenDayRevenue, 2); ?></strong><span>in the displayed period</span></div>
+                <?php if ($maxDailyRevenue > 0): ?>
+                    <div class="manager-revenue-chart" role="img" aria-label="Confirmed and completed booking value over the last seven days"><div class="manager-axis-labels" aria-hidden="true"><span>ETB <?php echo number_format($maxDailyRevenue, 0); ?></span><span>ETB <?php echo number_format($maxDailyRevenue / 2, 0); ?></span><span>ETB 0</span></div><div class="manager-chart-plot"><div class="manager-chart-guides" aria-hidden="true"><i></i><i></i><i></i></div><div class="manager-chart-bars"><?php foreach ($revenueSeries as $dayData): ?><?php $barHeight = $maxDailyRevenue > 0 ? round(($dayData['revenue'] / $maxDailyRevenue) * 100, 1) : 0; ?><div class="manager-chart-column" title="<?php echo htmlspecialchars($dayData['date_label'] . ': ETB ' . number_format($dayData['revenue'], 2), ENT_QUOTES, 'UTF-8'); ?>"><span><?php echo $dayData['revenue'] > 0 ? number_format($dayData['revenue'], 0) : ''; ?></span><div class="manager-bar-track"><i style="height: <?php echo $barHeight; ?>%"></i></div><small><?php echo htmlspecialchars($dayData['day_label'], ENT_QUOTES, 'UTF-8'); ?></small></div><?php endforeach; ?></div></div></div>
+                    <ul class="manager-visually-hidden"><?php foreach ($revenueSeries as $dayData): ?><li><?php echo htmlspecialchars($dayData['date_label'], ENT_QUOTES, 'UTF-8'); ?>: ETB <?php echo number_format($dayData['revenue'], 2); ?></li><?php endforeach; ?></ul>
+                <?php else: ?><div class="manager-chart-empty"><span>↗</span><strong>No booking value in this period</strong><small>New confirmed bookings will appear here.</small></div><?php endif; ?>
+            </article>
 
-            <div class="card">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
-                    <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--text-primary);">Today's Check-outs</h3>
-                    <div style="width: 40px; height: 40px; background: var(--warning-light); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--warning);">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                            <polyline points="16 17 21 12 16 7"></polyline>
-                            <line x1="21" y1="12" x2="9" y2="12"></line>
-                        </svg>
-                    </div>
-                </div>
-                <div style="font-size: 2.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-2);">
-                    <?php echo $stats['todays_checkouts']; ?>
-                </div>
-                <div style="color: var(--text-secondary); font-size: 0.875rem;">Guests leaving today</div>
-            </div>
+            <article class="manager-panel manager-status-panel"><div class="manager-panel-heading"><div><span class="manager-panel-kicker">RESERVATIONS</span><h2>Booking status</h2><p><?php echo number_format($stats['total_bookings']); ?> bookings for this property</p></div><a class="manager-panel-link" href="bookings.php" aria-label="View all hotel bookings">↗</a></div>
+                <?php if ($bookingStatusTotal > 0): ?><div class="manager-status-content"><div class="manager-donut" style="--manager-donut: <?php echo htmlspecialchars($bookingDonutStyle, ENT_QUOTES, 'UTF-8'); ?>" role="img" aria-label="Bookings by status"><div><strong><?php echo number_format($bookingStatusTotal); ?></strong><span>bookings</span></div></div><ul class="manager-status-legend"><?php foreach ($bookingsByStatus as $statusRow): ?><?php $statusKey = strtolower($statusRow['booking_status'] ?? 'unknown'); $statusColor = $statusColors[$statusKey] ?? '#64748B'; ?><li><i style="--legend-color: <?php echo htmlspecialchars($statusColor, ENT_QUOTES, 'UTF-8'); ?>"></i><span><?php echo htmlspecialchars(ucfirst($statusKey), ENT_QUOTES, 'UTF-8'); ?></span><strong><?php echo number_format((int) $statusRow['count']); ?></strong></li><?php endforeach; ?></ul></div><?php else: ?><div class="manager-chart-empty manager-chart-empty-small"><span>◌</span><strong>No reservation data yet</strong><small>Bookings will be summarized here.</small></div><?php endif; ?>
+            </article>
 
-            <div class="card">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
-                    <h3 style="font-size: 1.125rem; font-weight: 600; color: var(--text-primary);">Monthly Revenue</h3>
-                    <div style="width: 40px; height: 40px; background: rgba(201, 164, 92, 0.1); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--gold-accent);">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="12" y1="1" x2="12" y2="23"></line>
-                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                        </svg>
-                    </div>
-                </div>
-                <div style="font-size: 2.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-2);">
-                    <?php echo formatCurrency($stats['monthly_revenue']); ?>
-                </div>
-                <div style="color: var(--text-secondary); font-size: 0.875rem;">This month's earnings</div>
-            </div>
-        </div>
+            <article class="manager-panel manager-operations-panel"><div class="manager-panel-heading"><div><span class="manager-panel-kicker">TODAY AT YOUR PROPERTY</span><h2>Operations</h2><p>Current room and arrival activity</p></div><span class="manager-current-badge"><i></i> CURRENT</span></div><a class="manager-operation-row" href="bookings.php"><span class="operation-icon operation-blue"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></span><span><strong>Arrivals today</strong><small>Confirmed check-ins</small></span><b><?php echo number_format((int) $stats['todays_checkins']); ?></b></a><a class="manager-operation-row" href="bookings.php"><span class="operation-icon operation-gold"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span><span><strong>Departures today</strong><small>Confirmed check-outs</small></span><b><?php echo number_format((int) $stats['todays_checkouts']); ?></b></a><a class="manager-operation-row" href="rooms.php"><span class="operation-icon operation-red"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></span><span><strong>Rooms in maintenance</strong><small>Not available to book</small></span><b><?php echo number_format((int) $stats['maintenance_rooms']); ?></b></a><a href="bookings.php" class="manager-panel-footer-link">Open bookings <span aria-hidden="true">→</span></a></article>
+        </section>
 
-        <!-- Recent Bookings -->
-        <div class="card">
-            <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5);">
-                <div>
-                    <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-1);">Recent Bookings</h2>
-                    <p style="font-size: 0.875rem; color: var(--text-secondary);">Latest booking activity for your hotel</p>
-                </div>
-                <a href="bookings.php" class="btn btn-secondary">
-                    View All
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </a>
-            </div>
-            
-            <?php if (count($recentBookings) > 0): ?>
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Booking ID</th>
-                                <th>Customer</th>
-                                <th>Room</th>
-                                <th>Check-in</th>
-                                <th>Check-out</th>
-                                <th>Amount</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($recentBookings as $booking): ?>
-                                <tr>
-                                    <td><strong>#<?php echo $booking['booking_id']; ?></strong></td>
-                                    <td>
-                                        <div style="font-weight: 500;"><?php echo htmlspecialchars($booking['customer_name'] ?? 'Guest'); ?></div>
-                                        <div style="font-size: 0.875rem; color: var(--text-secondary);"><?php echo htmlspecialchars($booking['customer_email'] ?? 'N/A'); ?></div>
-                                    </td>
-                                    <td>
-                                        <div style="font-weight: 500;">Room <?php echo htmlspecialchars($booking['room_number']); ?></div>
-                                        <div style="font-size: 0.875rem; color: var(--text-secondary);"><?php echo htmlspecialchars($booking['type_name']); ?></div>
-                                    </td>
-                                    <td><?php echo date('M d, Y', strtotime($booking['check_in_date'])); ?></td>
-                                    <td><?php echo date('M d, Y', strtotime($booking['check_out_date'])); ?></td>
-                                    <td><strong><?php echo formatCurrency($booking['total_price']); ?></strong></td>
-                                    <td>
-                                        <span class="badge badge-<?php echo strtolower($booking['booking_status']); ?>">
-                                            <?php echo ucfirst($booking['booking_status']); ?>
-                                        </span>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            <?php else: ?>
-                <div class="empty-state">
-                    <div class="empty-state-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                    </div>
-                    <h3 class="empty-state-title">No bookings yet</h3>
-                    <p class="empty-state-message">When customers book rooms, they will appear here.</p>
-                </div>
-            <?php endif; ?>
-        </div>
+        <section class="manager-details-grid" aria-label="Room inventory and recent reservations">
+            <article class="manager-panel manager-room-status-panel"><div class="manager-panel-heading"><div><span class="manager-panel-kicker">ROOM INVENTORY</span><h2>Room status</h2><p><?php echo number_format((int) $stats['total_rooms']); ?> rooms at <?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></p></div><a class="manager-panel-link" href="rooms.php" aria-label="Manage rooms">↗</a></div>
+                <?php if ((int) $stats['total_rooms'] > 0): ?><div class="manager-room-status-list"><?php foreach ($roomsByStatus as $roomStatus): ?><?php $roomStatusKey = strtolower($roomStatus['status'] ?? 'unknown'); $roomStatusCount = (int) $roomStatus['count']; $roomPercent = round(($roomStatusCount / $stats['total_rooms']) * 100, 1); $roomStatusColor = ['available'=>'#2684FF','occupied'=>'#10B981','reserved'=>'#C9A45C','maintenance'=>'#EF4444'][$roomStatusKey] ?? '#64748B'; ?><div class="manager-room-status"><div><i style="--room-color: <?php echo htmlspecialchars($roomStatusColor, ENT_QUOTES, 'UTF-8'); ?>"></i><span><?php echo htmlspecialchars(ucfirst($roomStatusKey), ENT_QUOTES, 'UTF-8'); ?></span><strong><?php echo number_format($roomStatusCount); ?></strong></div><div class="manager-room-track"><span style="width: <?php echo min(100, max(0, $roomPercent)); ?>%; --room-color: <?php echo htmlspecialchars($roomStatusColor, ENT_QUOTES, 'UTF-8'); ?>"></span></div></div><?php endforeach; ?></div><a class="manager-panel-footer-link" href="rooms.php">Manage room inventory <span aria-hidden="true">→</span></a><?php else: ?><div class="manager-chart-empty manager-chart-empty-small"><strong>No rooms listed yet</strong><small>Room inventory will appear here once it’s added.</small><a href="rooms.php">Open rooms <span aria-hidden="true">→</span></a></div><?php endif; ?>
+            </article>
 
+            <article class="manager-panel manager-upcoming-panel"><div class="manager-panel-heading"><div><span class="manager-panel-kicker">UP NEXT</span><h2>Upcoming arrivals</h2><p>Pending and confirmed reservations</p></div><a class="manager-panel-link" href="bookings.php" aria-label="View upcoming bookings">↗</a></div>
+                <?php if (count($upcomingBookings) > 0): ?><div class="manager-upcoming-list"><?php foreach ($upcomingBookings as $upcoming): ?><?php $arrivalTs = strtotime($upcoming['check_in_date']); $arrivalStatus = strtolower($upcoming['booking_status'] ?? 'pending'); ?><div class="manager-upcoming-item"><span class="arrival-date"><strong><?php echo date('d', $arrivalTs); ?></strong><small><?php echo strtoupper(date('M', $arrivalTs)); ?></small></span><span class="arrival-guest"><strong><?php echo htmlspecialchars($upcoming['customer_name'] ?? 'Guest', ENT_QUOTES, 'UTF-8'); ?></strong><small><?php echo htmlspecialchars($upcoming['type_name'] ?? 'Room', ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars((string) ($upcoming['room_number'] ?? '—'), ENT_QUOTES, 'UTF-8'); ?> · <?php echo number_format((int) ($upcoming['num_guests'] ?? 1)); ?> guests</small></span><span class="arrival-status arrival-<?php echo in_array($arrivalStatus,['pending','confirmed'],true) ? htmlspecialchars($arrivalStatus, ENT_QUOTES, 'UTF-8') : 'pending'; ?>"><?php echo htmlspecialchars(ucfirst($arrivalStatus), ENT_QUOTES, 'UTF-8'); ?></span></div><?php endforeach; ?></div><a class="manager-panel-footer-link" href="bookings.php">View all reservations <span aria-hidden="true">→</span></a><?php else: ?><div class="manager-chart-empty manager-chart-empty-small"><span>◷</span><strong>No upcoming arrivals</strong><small>Future reservations will appear here.</small></div><?php endif; ?>
+            </article>
+        </section>
+
+        <section class="manager-bottom-grid" aria-label="Recent bookings and manager activity">
+            <article class="manager-panel manager-recent-panel"><div class="manager-panel-heading"><div><span class="manager-panel-kicker">LATEST GUEST ACTIVITY</span><h2>Recent bookings</h2><p>Most recently created reservations at this property</p></div><a class="manager-panel-action" href="bookings.php">View all <span aria-hidden="true">↗</span></a></div>
+                <?php if (count($recentBookings) > 0): ?><div class="manager-table-wrap"><table class="manager-table"><thead><tr><th>Booking</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Amount</th><th>Status</th></tr></thead><tbody><?php foreach (array_slice($recentBookings, 0, 6) as $booking): ?><?php $bookingStatus = strtolower($booking['booking_status'] ?? 'unknown'); $bookingClass = in_array($bookingStatus,['confirmed','pending','completed','cancelled'],true) ? $bookingStatus : 'other'; ?><tr><td class="manager-booking-id">#<?php echo str_pad((string) (int) $booking['booking_id'],5,'0',STR_PAD_LEFT); ?></td><td><strong class="manager-guest-name"><?php echo htmlspecialchars($booking['customer_name'] ?? 'Guest', ENT_QUOTES, 'UTF-8'); ?></strong><small class="manager-guest-email"><?php echo htmlspecialchars($booking['customer_email'] ?? '', ENT_QUOTES, 'UTF-8'); ?></small></td><td><strong class="manager-guest-name">Room <?php echo htmlspecialchars((string) ($booking['room_number'] ?? '—'), ENT_QUOTES, 'UTF-8'); ?></strong><small class="manager-guest-email"><?php echo htmlspecialchars($booking['type_name'] ?? 'Room', ENT_QUOTES, 'UTF-8'); ?></small></td><td><?php echo htmlspecialchars(date('M j, Y', strtotime($booking['check_in_date'])), ENT_QUOTES, 'UTF-8'); ?></td><td class="manager-money"><?php echo htmlspecialchars(formatCurrency((float) ($booking['total_price'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?></td><td><span class="manager-booking-status status-<?php echo htmlspecialchars($bookingClass, ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars(ucfirst($bookingStatus), ENT_QUOTES, 'UTF-8'); ?></span></td></tr><?php endforeach; ?></tbody></table></div><?php else: ?><div class="manager-chart-empty manager-empty-table"><span>▤</span><strong>No bookings yet</strong><small>Reservations for this property will appear here.</small></div><?php endif; ?>
+            </article>
+
+            <article class="manager-panel manager-activity-panel"><div class="manager-panel-heading"><div><span class="manager-panel-kicker">YOUR AUDIT TRAIL</span><h2>Recent activity</h2><p>Actions recorded for your account</p></div></div>
+                <?php if (count($managerActivity) > 0): ?><div class="manager-activity-list"><?php foreach ($managerActivity as $activity): ?><div class="manager-activity-item"><span class="manager-activity-icon"><svg viewBox="0 0 24 24"><path d="M12 8v4l2.5 2M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></span><div><strong><?php echo htmlspecialchars($activity['action'] ?? 'Activity', ENT_QUOTES, 'UTF-8'); ?></strong><p><?php echo htmlspecialchars($activity['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?></p><time><?php echo htmlspecialchars(formatDate($activity['created_at'], 'M d, Y · H:i'), ENT_QUOTES, 'UTF-8'); ?></time></div></div><?php endforeach; ?></div><?php else: ?><div class="manager-chart-empty manager-empty-table"><span>◷</span><strong>No recent activity</strong><small>Your recorded account actions will appear here.</small></div><?php endif; ?>
+            </article>
+        </section>
     <?php endif; ?>
-
 </main>
 
-<?php
-// Include footer component
-include_once '../components/layout/manager-footer.php';
-?>
+<?php include_once '../components/layout/manager-footer.php'; ?>

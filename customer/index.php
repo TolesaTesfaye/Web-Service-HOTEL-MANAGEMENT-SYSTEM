@@ -1,7 +1,7 @@
 <?php
 /**
  * LUXESTAY Customer Landing Page
- * Premium hotel search and booking experience
+ * Hotel discovery and booking search experience.
  */
 
 require_once '../includes/functions.php';
@@ -11,586 +11,213 @@ require_once '../classes/Database.php';
 $isLoggedIn = isLoggedIn();
 $currentUser = $isLoggedIn ? getCurrentUser() : null;
 
+// Keep dashboard navigation restricted to known application roles.
+$dashboardUrl = null;
+if ($isLoggedIn && is_array($currentUser)) {
+    $dashboardUrls = [
+        'admin' => '../admin/dashboard.php',
+        'manager' => '../manager/dashboard.php',
+    ];
+    $dashboardUrl = $dashboardUrls[$currentUser['role'] ?? ''] ?? null;
+}
+
 $db = new Database();
 $conn = $db->getConnection();
 
-// Get all cities for search
-$stmt = $conn->query("SELECT DISTINCT city FROM hotels WHERE status = 'active' ORDER BY city");
+// Get active destinations for the search form.
+$stmt = $conn->query("SELECT DISTINCT city FROM hotels WHERE status = 'active' AND city IS NOT NULL AND city <> '' ORDER BY city");
 $cities = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-// Get featured hotels (top rated)
+// Featured active hotels, ordered by rating, with actual room counts and rates.
 $stmt = $conn->query("SELECT h.*, COUNT(DISTINCT r.room_id) as total_rooms, MIN(r.price_per_night) as starting_price
                       FROM hotels h
                       LEFT JOIN rooms r ON h.hotel_id = r.hotel_id
                       WHERE h.status = 'active'
                       GROUP BY h.hotel_id
-                      ORDER BY h.star_rating DESC
+                      ORDER BY h.star_rating DESC, h.hotel_name ASC
                       LIMIT 6");
 $featuredHotels = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Get total statistics
+// Live counts for the overview strip. Completed bookings are labelled as stays,
+// not as customer satisfaction or unique guests.
 $stmt = $conn->query("SELECT COUNT(*) as count FROM hotels WHERE status = 'active'");
-$totalHotels = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+$totalHotels = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
-$stmt = $conn->query("SELECT COUNT(DISTINCT city) as count FROM hotels WHERE status = 'active'");
-$totalCities = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+$stmt = $conn->query("SELECT COUNT(DISTINCT city) as count FROM hotels WHERE status = 'active' AND city IS NOT NULL AND city <> ''");
+$totalCities = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
 $stmt = $conn->query("SELECT COUNT(*) as count FROM bookings WHERE booking_status = 'completed'");
-$totalBookings = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+$totalCompletedStays = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+
+$stmt = $conn->query("SELECT COUNT(*) as count FROM rooms WHERE status = 'available'");
+$totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Discover and book premium hotels with HMS. Your gateway to luxury accommodations worldwide.">
-    <title>HMS - Premium Hotel Booking Experience</title>
-    
-    <!-- Design System CSS -->
+    <meta name="theme-color" content="#080F1B">
+    <meta name="description" content="Discover hotels and available rooms with LUXESTAY. Search destinations, compare stays and reserve your next trip.">
+    <title>LUXESTAY — Discover your next stay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/design-system/reset.css">
-    <link rel="stylesheet" href="../assets/css/design-system/tokens.css">
-    <link rel="stylesheet" href="../assets/css/design-system/utilities.css">
-    
-    <!-- Component CSS -->
-    <link rel="stylesheet" href="../assets/css/components/buttons.css">
-    <link rel="stylesheet" href="../assets/css/components/cards.css">
-    <link rel="stylesheet" href="../assets/css/components/forms.css">
-    <link rel="stylesheet" href="../assets/css/components/badges.css">
-    
-    <style>
-        /* Customer Landing Page Styles */
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--bg-primary);
-        }
-
-        /* Navigation */
-        .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: rgba(20, 36, 58, 0.95);
-            backdrop-filter: blur(10px);
-            z-index: 1000;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        .navbar-container {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 1rem 2rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            text-decoration: none;
-        }
-
-        .navbar-logo {
-            font-size: 2rem;
-        }
-
-        .navbar-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--gold-accent);
-            letter-spacing: 0.5px;
-        }
-
-        .navbar-menu {
-            display: flex;
-            align-items: center;
-            gap: 2rem;
-        }
-
-        .navbar-link {
-            color: white;
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.3s;
-        }
-
-        .navbar-link:hover {
-            color: var(--gold-accent);
-        }
-
-        /* Hero Section */
-        .hero {
-            position: relative;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, var(--primary-navy) 0%, #1a3a5a 50%, var(--primary-navy) 100%);
-            overflow: hidden;
-            padding-top: 80px;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: 
-                radial-gradient(circle at 20% 50%, rgba(201, 164, 92, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(201, 164, 92, 0.1) 0%, transparent 50%);
-            pointer-events: none;
-        }
-
-        .hero-container {
-            position: relative;
-            z-index: 1;
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 2rem;
-            text-align: center;
-        }
-
-        .hero-title {
-            font-size: 4rem;
-            font-weight: 700;
-            color: white;
-            margin-bottom: 1.5rem;
-            line-height: 1.2;
-        }
-
-        .hero-title .accent {
-            color: var(--gold-accent);
-        }
-
-        .hero-subtitle {
-            font-size: 1.5rem;
-            color: rgba(255, 255, 255, 0.9);
-            margin-bottom: 3rem;
-            line-height: 1.6;
-        }
-
-        /* Search Box */
-        .search-box {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .search-form {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            align-items: end;
-        }
-
-        .search-field {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .search-label {
-            font-weight: 600;
-            color: var(--text-primary);
-            font-size: 0.875rem;
-        }
-
-        .search-input {
-            padding: 0.875rem 1rem;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: all 0.3s;
-        }
-
-        .search-input:focus {
-            outline: none;
-            border-color: var(--gold-accent);
-            box-shadow: 0 0 0 3px rgba(201, 164, 92, 0.1);
-        }
-
-        .search-button {
-            padding: 0.875rem 2rem;
-            background: linear-gradient(135deg, var(--primary-navy) 0%, #1a3a5a 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-
-        .search-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(20, 36, 58, 0.3);
-        }
-
-        /* Stats Section */
-        .stats {
-            background: white;
-            padding: 4rem 2rem;
-        }
-
-        .stats-container {
-            max-width: 1280px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 3rem;
-            text-align: center;
-        }
-
-        .stat-item {
-            padding: 2rem;
-        }
-
-        .stat-number {
-            font-size: 3rem;
-            font-weight: 700;
-            color: var(--gold-accent);
-            margin-bottom: 0.5rem;
-        }
-
-        .stat-label {
-            font-size: 1rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        /* Featured Hotels Section */
-        .featured {
-            padding: 5rem 2rem;
-            background: var(--bg-primary);
-        }
-
-        .featured-container {
-            max-width: 1280px;
-            margin: 0 auto;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 4rem;
-        }
-
-        .section-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 1rem;
-        }
-
-        .section-subtitle {
-            font-size: 1.125rem;
-            color: var(--text-secondary);
-        }
-
-        .hotels-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 2rem;
-        }
-
-        .hotel-card {
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .hotel-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
-        }
-
-        .hotel-image {
-            width: 100%;
-            height: 220px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 4rem;
-        }
-
-        .hotel-content {
-            padding: 1.5rem;
-        }
-
-        .hotel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: 1rem;
-        }
-
-        .hotel-name {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
-        }
-
-        .hotel-location {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-
-        .hotel-rating {
-            color: var(--gold-accent);
-            font-size: 1rem;
-        }
-
-        .hotel-price {
-            margin-top: 1rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .price-label {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-        }
-
-        .price-amount {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-navy);
-        }
-
-        /* Footer */
-        .footer {
-            background: var(--primary-navy);
-            color: white;
-            padding: 3rem 2rem 2rem;
-        }
-
-        .footer-container {
-            max-width: 1280px;
-            margin: 0 auto;
-            text-align: center;
-        }
-
-        .footer-brand {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--gold-accent);
-            margin-bottom: 1rem;
-        }
-
-        .footer-text {
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 2rem;
-        }
-
-        .footer-bottom {
-            padding-top: 2rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            color: rgba(255, 255, 255, 0.5);
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .hero-title {
-                font-size: 2.5rem;
-            }
-
-            .hero-subtitle {
-                font-size: 1.125rem;
-            }
-
-            .search-form {
-                grid-template-columns: 1fr;
-            }
-
-            .navbar-menu {
-                display: none;
-            }
-
-            .hotels-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/customer-home.css">
+    <script src="../assets/js/customer-home.js" defer></script>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
-
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="navbar-container">
-            <a href="index.php" class="navbar-brand">
-                <span class="navbar-logo">🏨</span>
-                <span class="navbar-title">HMS</span>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header" id="top">
+        <nav class="navbar page-width" aria-label="Main navigation">
+            <a href="index.php" class="brand" aria-label="LUXESTAY home">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span>
+                <span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span>
             </a>
-            <div class="navbar-menu">
-                <?php if ($isLoggedIn): ?>
-                    <?php if ($currentUser['role'] === 'customer'): ?>
-                        <a href="bookings.php" class="navbar-link">My Bookings</a>
-                        <a href="profile.php" class="navbar-link">Profile</a>
-                        <a href="../auth/logout.php" class="navbar-link">Logout</a>
+
+            <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="customer-navigation">
+                <span></span><span></span><span></span>
+            </button>
+
+            <div class="nav-menu" id="customer-navigation">
+                <div class="nav-links">
+                    <a href="#top" class="nav-link is-current" aria-current="page">Home</a>
+                    <a href="#search" class="nav-link">Find a stay</a>
+                    <a href="#featured" class="nav-link">Featured hotels</a>
+                </div>
+                <div class="nav-actions">
+                    <?php if ($isLoggedIn && is_array($currentUser)): ?>
+                        <?php if (($currentUser['role'] ?? '') === 'customer'): ?>
+                            <a href="bookings.php" class="nav-link">My bookings</a>
+                            <a href="profile.php" class="nav-link">Profile</a>
+                        <?php elseif ($dashboardUrl !== null): ?>
+                            <a href="<?php echo htmlspecialchars($dashboardUrl, ENT_QUOTES, 'UTF-8'); ?>" class="nav-link">Dashboard</a>
+                        <?php endif; ?>
+                        <a href="../auth/logout.php" class="nav-login">Log out</a>
                     <?php else: ?>
-                        <a href="../<?php echo $currentUser['role']; ?>/dashboard.php" class="navbar-link">Dashboard</a>
-                        <a href="../auth/logout.php" class="navbar-link">Logout</a>
+                        <a href="../auth/login.php" class="nav-login">Sign in</a>
+                        <a href="../auth/register.php" class="button button-primary nav-register">Create account <span aria-hidden="true">↗</span></a>
                     <?php endif; ?>
-                <?php else: ?>
-                    <a href="../auth/login.php" class="navbar-link">Sign In</a>
-                    <a href="../auth/register.php" class="btn btn-primary" style="color: white; padding: 0.5rem 1.5rem;">Get Started</a>
-                <?php endif; ?>
+                </div>
             </div>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-container">
-            <h1 class="hero-title">
-                Discover Your Perfect<br>
-                <span class="accent">Luxury Stay</span>
-            </h1>
-            <p class="hero-subtitle">
-                Experience world-class hospitality at premium hotels.<br>
-                Book your dream accommodation with confidence.
-            </p>
+    <main id="main-content">
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-image" aria-hidden="true"></div>
+            <div class="hero-overlay" aria-hidden="true"></div>
+            <div class="hero-orb hero-orb-one" aria-hidden="true"></div>
+            <div class="hero-orb hero-orb-two" aria-hidden="true"></div>
+            <div class="page-width hero-inner">
+                <div class="hero-copy" data-reveal>
+                    <span class="hero-kicker"><i></i> THOUGHTFUL STAYS, BEAUTIFULLY FOUND</span>
+                    <h1 id="hero-title">Discover your perfect<br><span>luxury stay.</span></h1>
+                    <p>Experience world-class hospitality at premium hotels. Book your dream accommodation with confidence.</p>
+                    <div class="hero-proof"><span class="proof-stars" aria-label="A warm welcome">★★★★★</span><span>Find a stay that feels like yours</span></div>
+                </div>
 
-            <!-- Search Box -->
-            <div class="search-box">
-                <form action="search.php" method="GET" class="search-form">
-                    <div class="search-field">
-                        <label class="search-label">📍 Destination</label>
-                        <select name="city" class="search-input" required>
-                            <option value="">Select City</option>
-                            <?php foreach ($cities as $city): ?>
-                                <option value="<?php echo htmlspecialchars($city); ?>">
-                                    <?php echo htmlspecialchars($city); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+                <form action="search.php" method="GET" class="search-panel" id="search" data-reveal data-reveal-delay="100">
+                    <div class="search-panel-heading"><div><span class="search-kicker">PLAN YOUR GETAWAY</span><h2>Find your next stay</h2></div><span class="search-step">01 <i></i> 04</span></div>
+                    <div class="search-fields">
+                        <div class="search-field destination-field">
+                            <label for="destination"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 7-8 12-8 12S4 17 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Destination</label>
+                            <select name="city" id="destination" required>
+                                <option value="">Select a city</option>
+                                <?php foreach ($cities as $city): ?>
+                                    <option value="<?php echo htmlspecialchars($city, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($city, ENT_QUOTES, 'UTF-8'); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="search-field">
+                            <label for="check-in"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Check-in</label>
+                            <input type="date" name="check_in" id="check-in" min="<?php echo date('Y-m-d'); ?>" required>
+                        </div>
+                        <div class="search-field">
+                            <label for="check-out"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Check-out</label>
+                            <input type="date" name="check_out" id="check-out" min="<?php echo date('Y-m-d', strtotime('+1 day')); ?>" required>
+                        </div>
+                        <div class="search-field guests-field">
+                            <label for="guests"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M22 11h-6"/></svg>Guests</label>
+                            <select name="guests" id="guests" required>
+                                <option value="1">1 guest</option>
+                                <option value="2">2 guests</option>
+                                <option value="3">3 guests</option>
+                                <option value="4">4 guests</option>
+                                <option value="5">5+ guests</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="search-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><span>Search hotels</span><b aria-hidden="true">→</b></button>
                     </div>
-
-                    <div class="search-field">
-                        <label class="search-label">📅 Check-in</label>
-                        <input type="date" name="check_in" class="search-input" 
-                               min="<?php echo date('Y-m-d'); ?>" required>
-                    </div>
-
-                    <div class="search-field">
-                        <label class="search-label">📅 Check-out</label>
-                        <input type="date" name="check_out" class="search-input" 
-                               min="<?php echo date('Y-m-d', strtotime('+1 day')); ?>" required>
-                    </div>
-
-                    <div class="search-field">
-                        <label class="search-label">👥 Guests</label>
-                        <select name="guests" class="search-input" required>
-                            <option value="1">1 Guest</option>
-                            <option value="2">2 Guests</option>
-                            <option value="3">3 Guests</option>
-                            <option value="4">4 Guests</option>
-                            <option value="5">5+ Guests</option>
-                        </select>
-                    </div>
-
-                    <button type="submit" class="search-button">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <path d="m21 21-4.35-4.35"></path>
-                        </svg>
-                        Search Hotels
-                    </button>
+                    <p class="search-caption"><span class="secure-icon" aria-hidden="true">✓</span> Search real properties and room availability in the LUXESTAY collection.</p>
                 </form>
             </div>
-        </div>
-    </section>
-
-    <!-- Stats Section -->
-    <section class="stats">
-        <div class="stats-container">
-            <div class="stat-item">
-                <div class="stat-number"><?php echo $totalHotels; ?>+</div>
-                <div class="stat-label">Premium Hotels</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number"><?php echo $totalCities; ?>+</div>
-                <div class="stat-label">Cities</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number"><?php echo $totalBookings; ?>+</div>
-                <div class="stat-label">Happy Guests</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">24/7</div>
-                <div class="stat-label">Customer Support</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Featured Hotels Section -->
-    <section class="featured">
-        <div class="featured-container">
-            <div class="section-header">
-                <h2 class="section-title">Featured Hotels</h2>
-                <p class="section-subtitle">Handpicked luxury accommodations for your perfect stay</p>
-            </div>
-
-            <div class="hotels-grid">
-                <?php foreach ($featuredHotels as $hotel): ?>
-                    <div class="hotel-card" onclick="location.href='hotel-details.php?id=<?php echo $hotel['hotel_id']; ?>'">
-                        <div class="hotel-image">
-                            🏨
-                        </div>
-                        <div class="hotel-content">
-                            <div class="hotel-header">
-                                <div>
-                                    <h3 class="hotel-name"><?php echo htmlspecialchars($hotel['hotel_name']); ?></h3>
-                                    <p class="hotel-location">
-                                        📍 <?php echo htmlspecialchars($hotel['city']); ?>, <?php echo htmlspecialchars($hotel['country']); ?>
-                                    </p>
-                                </div>
-                                <div class="hotel-rating">
-                                    <?php echo str_repeat('⭐', $hotel['star_rating']); ?>
-                                </div>
-                            </div>
-                            <div class="hotel-price">
-                                <span class="price-label">Starting from</span>
-                                <span class="price-amount"><?php echo formatCurrency($hotel['starting_price'] ?? 0); ?>/night</span>
-                            </div>
-                        </div>
-                    </div>
+            <div class="hero-bottom page-width"><span>DESTINATIONS TO DISCOVER</span><div class="destination-chips">
+                <?php foreach (array_slice($cities, 0, 4) as $city): ?>
+                    <a href="#search" data-city="<?php echo htmlspecialchars($city, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($city, ENT_QUOTES, 'UTF-8'); ?></a>
                 <?php endforeach; ?>
-            </div>
-        </div>
-    </section>
+            </div><span class="hero-scroll-cue"><i></i> SCROLL TO EXPLORE</span></div>
+        </section>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-container">
-            <div class="footer-brand">HMS</div>
-            <p class="footer-text">Your gateway to luxury accommodations worldwide</p>
-            <div class="footer-bottom">
-                <p>&copy; <?php echo date('Y'); ?> HMS. All rights reserved. | Premium Hotel Booking Service</p>
+        <section class="stats-section" aria-label="Current LUXESTAY collection statistics">
+            <div class="page-width stats-grid">
+                <article class="stat-item"><span class="stat-icon stat-blue"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7"/></svg></span><div><strong><?php echo number_format($totalHotels); ?></strong><span>Active hotels</span></div></article>
+                <article class="stat-item"><span class="stat-icon stat-gold"><svg viewBox="0 0 24 24"><path d="M20 10c0 7-8 12-8 12S4 17 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><strong><?php echo number_format($totalCities); ?></strong><span>Destinations</span></div></article>
+                <article class="stat-item"><span class="stat-icon stat-green"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/></svg></span><div><strong><?php echo number_format($totalCompletedStays); ?></strong><span>Completed stays</span></div></article>
+                <article class="stat-item"><span class="stat-icon stat-violet"><svg viewBox="0 0 24 24"><path d="M3 20V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11M2 20h20M6 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg></span><div><strong><?php echo number_format($totalAvailableRooms); ?></strong><span>Rooms available</span></div></article>
             </div>
+        </section>
+
+        <section class="featured-section" id="featured" aria-labelledby="featured-heading">
+            <div class="page-width">
+                <div class="section-heading" data-reveal><div><span class="section-kicker">A PLACE TO CALL YOUR OWN</span><h2 id="featured-heading">Featured <span>stays.</span></h2><p>Explore a handpicked selection from the LUXESTAY collection.</p></div><span class="featured-count"><?php echo number_format(count($featuredHotels)); ?> FEATURED PROPERTIES</span></div>
+
+                <?php if (count($featuredHotels) > 0): ?>
+                    <div class="hotels-grid">
+                        <?php foreach ($featuredHotels as $hotelIndex => $hotel): ?>
+                            <?php
+                            $hotelId = (int) $hotel['hotel_id'];
+                            $hotelRating = max(0, min(5, (int) ($hotel['star_rating'] ?? 0)));
+                            $startingPrice = $hotel['starting_price'] !== null ? (float) $hotel['starting_price'] : null;
+                            $roomCount = (int) ($hotel['total_rooms'] ?? 0);
+                            ?>
+                            <article class="hotel-card" data-reveal data-reveal-delay="<?php echo ($hotelIndex % 3) * 80; ?>">
+                                <a class="hotel-card-link" href="hotel-details.php?id=<?php echo $hotelId; ?>" aria-label="Explore <?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?>">
+                                    <div class="hotel-visual hotel-visual-<?php echo $hotelIndex % 6; ?>" role="img" aria-label="Illustrative luxury hotel photography">
+                                        <span class="hotel-image-label"><i></i> LUXESTAY COLLECTION</span>
+                                        <span class="hotel-image-count"><?php echo number_format($roomCount); ?> ROOMS</span>
+                                        <span class="hotel-image-arrow" aria-hidden="true">↗</span>
+                                    </div>
+                                    <div class="hotel-content">
+                                        <div class="hotel-rating" aria-label="<?php echo $hotelRating; ?> out of 5 stars"><span><?php echo $hotelRating > 0 ? str_repeat('★', $hotelRating) : 'Not rated'; ?></span><small><?php echo $hotelRating > 0 ? number_format($hotelRating, 1) . ' / 5' : 'New listing'; ?></small></div>
+                                        <h3 class="hotel-name"><?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                                        <p class="hotel-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 7-8 12-8 12S4 17 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><?php echo htmlspecialchars($hotel['city'] ?? 'Location available on request', ENT_QUOTES, 'UTF-8'); ?><?php if (!empty($hotel['country'])): ?>, <?php echo htmlspecialchars($hotel['country'], ENT_QUOTES, 'UTF-8'); ?><?php endif; ?></p>
+                                        <div class="hotel-card-footer"><div class="hotel-price"><span>Starting from</span><?php if ($startingPrice !== null): ?><strong><?php echo htmlspecialchars(formatCurrency($startingPrice), ENT_QUOTES, 'UTF-8'); ?><small> / night</small></strong><?php else: ?><strong class="price-unavailable">Rates on request</strong><?php endif; ?></div><span class="hotel-cta" aria-hidden="true">Explore <b>→</b></span></div>
+                                    </div>
+                                </a>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="empty-hotels"><span class="empty-hotels-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7"/></svg></span><h3>New stays are on their way</h3><p>There are no active hotels to feature just yet. Please check back soon.</p></div>
+                <?php endif; ?>
+            </div>
+        </section>
+
+        <section class="closing-cta" aria-label="Continue exploring LUXESTAY">
+            <div class="page-width closing-cta-inner"><div><span class="section-kicker">YOUR NEXT CHAPTER BEGINS HERE</span><h2>Find a stay that feels <span>like yours.</span></h2></div><a href="#search" class="button button-primary">Explore destinations <span aria-hidden="true">↑</span></a></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="page-width footer-main">
+            <div class="footer-brand-column"><a href="index.php" class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span><span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span></a><p>Your gateway to remarkable stays and thoughtful hospitality.</p></div>
+            <div class="footer-links"><a href="#search">Find a stay</a><a href="#featured">Featured hotels</a><?php if ($isLoggedIn && ($currentUser['role'] ?? '') === 'customer'): ?><a href="bookings.php">My bookings</a><?php else: ?><a href="../auth/login.php">Sign in</a><?php endif; ?></div>
         </div>
+        <div class="page-width footer-bottom"><span>© <?php echo date('Y'); ?> LUXESTAY. All rights reserved.</span><a href="#top">Back to top ↑</a></div>
     </footer>
-
 </body>
 </html>

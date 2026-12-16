@@ -1,7 +1,7 @@
 <?php
 /**
  * LUXESTAY Activity Logs
- * Admin activity logs page
+ * Administrative audit trail for user and system activity.
  */
 
 require_once '../includes/functions.php';
@@ -12,300 +12,162 @@ $db = new Database();
 $conn = $db->getConnection();
 $currentUser = getCurrentUser();
 
-// Page configuration
 $pageTitle = 'Activity Logs';
-$pageDescription = 'System activity logs';
+$pageDescription = 'Review the LUXESTAY administrative audit trail';
+$additionalCSS = [
+    '../assets/css/admin-dashboard.css',
+    '../assets/css/admin-activity-logs.css',
+];
 
-// Pagination
-$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
 $perPage = 50;
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$searchTerm = trim((string) ($_GET['q'] ?? ''));
+$allowedActionFilters = ['login', 'logout', 'create', 'update', 'delete', 'other'];
+$actionFilter = $_GET['action'] ?? '';
+if (!in_array($actionFilter, $allowedActionFilters, true)) {
+    $actionFilter = '';
+}
+
+$whereConditions = [];
+$queryParams = [];
+if ($searchTerm !== '') {
+    $whereConditions[] = "(COALESCE(u.full_name, '') LIKE ?
+                           OR COALESCE(u.username, '') LIKE ?
+                           OR a.action LIKE ?
+                           OR a.description LIKE ?
+                           OR COALESCE(a.ip_address, '') LIKE ?)";
+    $term = '%' . $searchTerm . '%';
+    array_push($queryParams, $term, $term, $term, $term, $term);
+}
+
+$actionWhere = [
+    'login' => "UPPER(a.action) LIKE 'LOGIN%'",
+    'logout' => "UPPER(a.action) LIKE 'LOGOUT%'",
+    'create' => "UPPER(a.action) LIKE 'CREATE%'",
+    'update' => "UPPER(a.action) LIKE 'UPDATE%'",
+    'delete' => "UPPER(a.action) LIKE 'DELETE%'",
+    'other' => "UPPER(a.action) NOT LIKE 'LOGIN%' AND UPPER(a.action) NOT LIKE 'LOGOUT%' AND UPPER(a.action) NOT LIKE 'CREATE%' AND UPPER(a.action) NOT LIKE 'UPDATE%' AND UPPER(a.action) NOT LIKE 'DELETE%'",
+];
+if ($actionFilter !== '') {
+    $whereConditions[] = $actionWhere[$actionFilter];
+}
+$whereSql = $whereConditions ? ' WHERE ' . implode(' AND ', $whereConditions) : '';
+$fromSql = " FROM activity_logs a LEFT JOIN users u ON a.user_id = u.user_id";
+
+// Apply the same filters to the result count and current page.
+$stmt = $conn->prepare("SELECT COUNT(*) as count" . $fromSql . $whereSql);
+$stmt->execute($queryParams);
+$totalLogs = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+$totalPages = max(1, (int) ceil($totalLogs / $perPage));
+$page = min($page, $totalPages);
 $offset = ($page - 1) * $perPage;
 
-// Get total count
-$stmt = $conn->query("SELECT COUNT(*) as count FROM activity_logs");
-$totalLogs = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
-$totalPages = ceil($totalLogs / $perPage);
-
-// Get logs
-$stmt = $conn->prepare("SELECT a.*, u.username, u.full_name 
-                        FROM activity_logs a
-                        LEFT JOIN users u ON a.user_id = u.user_id
-                        ORDER BY a.created_at DESC
-                        LIMIT ? OFFSET ?");
-$stmt->execute([$perPage, $offset]);
+$stmt = $conn->prepare("SELECT a.log_id, a.user_id, a.action, a.description, a.ip_address, a.created_at,
+                               u.username, u.full_name" . $fromSql . $whereSql . " ORDER BY a.created_at DESC LIMIT ? OFFSET ?");
+$index = 1;
+foreach ($queryParams as $param) {
+    $stmt->bindValue($index++, $param, PDO::PARAM_STR);
+}
+$stmt->bindValue($index++, $perPage, PDO::PARAM_INT);
+$stmt->bindValue($index, $offset, PDO::PARAM_INT);
+$stmt->execute();
 $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Include LUXESTAY layout components
+// Actual action totals for the overview cards.
+$actionTotals = ['login' => 0, 'create' => 0, 'update' => 0, 'delete' => 0];
+foreach ($conn->query("SELECT action, COUNT(*) as count FROM activity_logs GROUP BY action")->fetchAll(PDO::FETCH_ASSOC) as $actionRow) {
+    $actionName = strtoupper((string) ($actionRow['action'] ?? ''));
+    $count = (int) $actionRow['count'];
+    if (str_starts_with($actionName, 'LOGIN')) $actionTotals['login'] += $count;
+    elseif (str_starts_with($actionName, 'CREATE')) $actionTotals['create'] += $count;
+    elseif (str_starts_with($actionName, 'UPDATE')) $actionTotals['update'] += $count;
+    elseif (str_starts_with($actionName, 'DELETE')) $actionTotals['delete'] += $count;
+}
+
+$filterParams = [];
+if ($searchTerm !== '') $filterParams['q'] = $searchTerm;
+if ($actionFilter !== '') $filterParams['action'] = $actionFilter;
+$paginationStart = max(1, $page - 2);
+$paginationEnd = min($totalPages, $page + 2);
+
 include_once '../components/layout/admin-header.php';
 include_once '../components/layout/admin-sidebar.php';
 include_once '../components/layout/admin-topbar.php';
 ?>
 
-<!-- Main Content -->
-<main class="main-content">
-    <!-- Page Header -->
-    <div class="page-header">
-        <div>
-            <h1 class="page-title">Activity Logs</h1>
-            <p class="page-subtitle">System activity and audit trail (<?php echo number_format($totalLogs); ?> total entries)</p>
-        </div>
-    </div>
+<main class="main-content admin-dashboard admin-activity-logs" id="main-content">
+    <section class="activity-page-heading" aria-labelledby="activity-title">
+        <div><span class="dashboard-eyebrow"><i></i> ADMINISTRATION / AUDIT TRAIL</span><h1 id="activity-title">Activity logs<span>.</span></h1><p>Review account and system events recorded across LUXESTAY.</p></div>
+        <div class="activity-heading-note"><span class="activity-note-icon"><svg viewBox="0 0 24 24"><path d="M12 8v4l2.5 2M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></span><span><strong><?php echo number_format($totalLogs); ?> total events</strong><small>all recorded activity</small></span></div>
+    </section>
 
-    <!-- Legacy inline styles for tables (to be removed in Phase 3) -->
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f7fa;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-        
-        .header-content {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-        
-        .nav-menu {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 30px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-        
-        .nav-menu ul {
-            list-style: none;
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-        
-        .nav-menu a {
-            text-decoration: none;
-            color: #667eea;
-            font-weight: 600;
-            padding: 10px 15px;
-            border-radius: 5px;
-            transition: all 0.3s;
-        }
-        
-        .nav-menu a:hover {
-            background: #667eea;
-            color: white;
-        }
-        
-        .nav-menu a.active {
-            background: #667eea;
-            color: white;
-        }
-        
-        .card {
-            background: white;
-            border-radius: 10px;
-            padding: 25px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-        
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #f0f0f0;
-        }
-        
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        
-        .table th {
-            text-align: left;
-            padding: 12px;
-            background: #f8f9fa;
-            font-weight: 600;
-            color: #333;
-            border-bottom: 2px solid #dee2e6;
-        }
-        
-        .table td {
-            padding: 12px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        
-        .table tr:hover {
-            background: #f8f9fa;
-        }
-        
-        .badge {
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            font-weight: 600;
-        }
-        
-        .badge-login {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .badge-logout {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
-        .badge-create {
-            background: #d1ecf1;
-            color: #0c5460;
-        }
-        
-        .badge-update {
-            background: #fff3cd;
-            color: #856404;
-        }
-        
-        .badge-delete {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
-        .pagination {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 20px;
-        }
-        
-        .pagination a,
-        .pagination span {
-            padding: 8px 15px;
-            border-radius: 5px;
-            text-decoration: none;
-            color: #667eea;
-            font-weight: 600;
-        }
-        
-        .pagination a:hover {
-            background: #667eea;
-            color: white;
-        }
-        
-        .pagination .current {
-            background: #667eea;
-            color: white;
-        }
-        
-        .btn {
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: inline-block;
-        }
-        
-        .btn-logout {
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-        }
-    </style>
-    
-    <!-- Activity Logs Card -->
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">All Activity Logs (<?php echo number_format($totalLogs); ?>)</h2>
-            <span>Page <?php echo $page; ?> of <?php echo $totalPages; ?></span>
-        </div>
-        <div class="card-body">
+    <section class="activity-metrics" aria-label="Audit event totals">
+        <article class="activity-metric metric-blue"><span class="activity-metric-icon"><svg viewBox="0 0 24 24"><path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="M12 8v4M12 16h.01"/></svg></span><div><span>Total events</span><strong><?php echo number_format($totalLogs); ?></strong></div><small>All audit records</small></article>
+        <article class="activity-metric metric-green"><span class="activity-metric-icon"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></span><div><span>Sign-ins</span><strong><?php echo number_format($actionTotals['login']); ?></strong></div><small>Recorded login events</small></article>
+        <article class="activity-metric metric-violet"><span class="activity-metric-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><span>Created</span><strong><?php echo number_format($actionTotals['create']); ?></strong></div><small>Create actions</small></article>
+        <article class="activity-metric metric-gold"><span class="activity-metric-icon"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></span><div><span>Updated</span><strong><?php echo number_format($actionTotals['update']); ?></strong></div><small>Update actions</small></article>
+        <article class="activity-metric metric-red"><span class="activity-metric-icon"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg></span><div><span>Deleted</span><strong><?php echo number_format($actionTotals['delete']); ?></strong></div><small>Delete actions</small></article>
+    </section>
+
+    <section class="activity-directory" aria-labelledby="activity-directory-title">
+        <div class="activity-directory-heading"><div><span class="panel-kicker">SYSTEM AUDIT</span><h2 id="activity-directory-title">Event history</h2><p>Search actor, action, details or IP address.</p></div><span class="activity-page-count">Page <strong><?php echo number_format($page); ?></strong> of <?php echo number_format($totalPages); ?></span></div>
+        <form class="activity-filters" method="GET" action="activity-logs.php" role="search">
+            <label class="activity-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><span class="visually-hidden">Search activity logs</span><input type="search" name="q" value="<?php echo htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search actor, action, description or IP" autocomplete="off"></label>
+            <label class="visually-hidden" for="action-filter">Filter by action</label><select name="action" id="action-filter" class="activity-action-filter"><option value="">All actions</option><?php foreach (['login' => 'Sign-ins', 'logout' => 'Sign-outs', 'create' => 'Created', 'update' => 'Updated', 'delete' => 'Deleted', 'other' => 'Other actions'] as $actionValue => $actionLabel): ?><option value="<?php echo htmlspecialchars($actionValue, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $actionFilter === $actionValue ? 'selected' : ''; ?>><?php echo htmlspecialchars($actionLabel, ENT_QUOTES, 'UTF-8'); ?></option><?php endforeach; ?></select>
+            <button type="submit" class="activity-apply-button">Apply filters <span aria-hidden="true">→</span></button>
+            <?php if ($searchTerm !== '' || $actionFilter !== ''): ?><a href="activity-logs.php" class="activity-clear-link">Clear</a><?php endif; ?>
+        </form>
+
+        <div class="activity-table-wrap">
             <?php if (count($logs) > 0): ?>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>User</th>
-                            <th>Action</th>
-                            <th>Description</th>
-                            <th>IP Address</th>
-                            <th>Date/Time</th>
-                        </tr>
-                    </thead>
+                <table class="activity-table">
+                    <thead><tr><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Description</th><th scope="col">IP address</th><th scope="col">Date / time</th></tr></thead>
                     <tbody>
                         <?php foreach ($logs as $log): ?>
+                            <?php
+                            $actionName = (string) ($log['action'] ?? 'OTHER');
+                            $actionPrefix = strtoupper(explode('_', $actionName)[0]);
+                            $actionClass = in_array($actionPrefix, ['LOGIN', 'LOGOUT', 'CREATE', 'UPDATE', 'DELETE'], true) ? strtolower($actionPrefix) : 'other';
+                            $actorName = (string) ($log['full_name'] ?? $log['username'] ?? 'Unknown user');
+                            $actorInitial = strtoupper(substr($actorName, 0, 1));
+                            $createdTimestamp = !empty($log['created_at']) ? strtotime($log['created_at']) : false;
+                            ?>
                             <tr>
-                                <td><?php echo $log['log_id']; ?></td>
-                                <td><strong><?php echo htmlspecialchars($log['full_name'] ?? 'Unknown'); ?></strong><br>
-                                    <small><?php echo htmlspecialchars($log['username'] ?? 'N/A'); ?></small>
-                                </td>
-                                <td><span class="badge badge-<?php echo strtolower(explode('_', $log['action'])[0]); ?>">
-                                    <?php echo htmlspecialchars($log['action']); ?>
-                                </span></td>
-                                <td><?php echo htmlspecialchars($log['description']); ?></td>
-                                <td><?php echo htmlspecialchars($log['ip_address']); ?></td>
-                                <td><?php echo formatDate($log['created_at'], 'M d, Y H:i:s'); ?></td>
+                                <td><span class="activity-log-id">#<?php echo number_format((int) $log['log_id']); ?></span></td>
+                                <td><div class="activity-actor"><span class="activity-avatar" aria-hidden="true"><?php echo htmlspecialchars($actorInitial, ENT_QUOTES, 'UTF-8'); ?></span><span><strong><?php echo htmlspecialchars($actorName, ENT_QUOTES, 'UTF-8'); ?></strong><small><?php echo htmlspecialchars($log['username'] ?? 'System', ENT_QUOTES, 'UTF-8'); ?></small></span></div></td>
+                                <td><span class="activity-action action-<?php echo htmlspecialchars($actionClass, ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars($actionName, ENT_QUOTES, 'UTF-8'); ?></span></td>
+                                <td><span class="activity-description"><?php echo htmlspecialchars($log['description'] ?? '—', ENT_QUOTES, 'UTF-8'); ?></span></td>
+                                <td><span class="activity-ip"><?php echo htmlspecialchars($log['ip_address'] ?? '—', ENT_QUOTES, 'UTF-8'); ?></span></td>
+                                <td><time class="activity-time" <?php echo $createdTimestamp ? 'datetime="' . htmlspecialchars(date('c', $createdTimestamp), ENT_QUOTES, 'UTF-8') . '"' : ''; ?>><?php echo $createdTimestamp ? htmlspecialchars(date('M d, Y · H:i:s', $createdTimestamp), ENT_QUOTES, 'UTF-8') : '—'; ?></time></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
-                
-                <?php if ($totalPages > 1): ?>
-                    <div class="pagination">
-                        <?php if ($page > 1): ?>
-                            <a href="?page=1">First</a>
-                            <a href="?page=<?php echo $page - 1; ?>">Previous</a>
-                        <?php endif; ?>
-                        
-                        <?php
-                        $start = max(1, $page - 2);
-                        $end = min($totalPages, $page + 2);
-                        
-                        for ($i = $start; $i <= $end; $i++):
-                            if ($i == $page):
-                        ?>
-                            <span class="current"><?php echo $i; ?></span>
-                        <?php else: ?>
-                            <a href="?page=<?php echo $i; ?>"><?php echo $i; ?></a>
-                        <?php
-                            endif;
-                        endfor;
-                        ?>
-                        
-                        <?php if ($page < $totalPages): ?>
-                            <a href="?page=<?php echo $page + 1; ?>">Next</a>
-                            <a href="?page=<?php echo $totalPages; ?>">Last</a>
-                        <?php endif; ?>
-                    </div>
-                <?php endif; ?>
             <?php else: ?>
-                <div class="empty-state">
-                    <p>No activity logs found.</p>
-                </div>
+                <div class="activity-empty"><span class="activity-empty-icon"><svg viewBox="0 0 24 24"><path d="M12 8v4l2.5 2M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></span><strong><?php echo ($searchTerm !== '' || $actionFilter !== '') ? 'No matching activity' : 'No activity recorded yet'; ?></strong><p><?php echo ($searchTerm !== '' || $actionFilter !== '') ? 'Try adjusting your search or action filter.' : 'System events will appear here as they are recorded.'; ?></p><?php if ($searchTerm !== '' || $actionFilter !== ''): ?><a href="activity-logs.php">Clear filters</a><?php endif; ?></div>
             <?php endif; ?>
         </div>
-    </div>
+
+        <?php if ($totalPages > 1): ?>
+            <nav class="activity-pagination" aria-label="Activity log pages">
+                <?php if ($page > 1): ?>
+                    <?php $firstParams = $filterParams; $firstParams['page'] = 1; $previousParams = $filterParams; $previousParams['page'] = $page - 1; ?>
+                    <a href="?<?php echo htmlspecialchars(http_build_query($firstParams), ENT_QUOTES, 'UTF-8'); ?>" aria-label="First page">« First</a>
+                    <a href="?<?php echo htmlspecialchars(http_build_query($previousParams), ENT_QUOTES, 'UTF-8'); ?>" aria-label="Previous page">‹ Prev</a>
+                <?php endif; ?>
+                <?php for ($pageNumber = $paginationStart; $pageNumber <= $paginationEnd; $pageNumber++): ?>
+                    <?php $pageParams = $filterParams; $pageParams['page'] = $pageNumber; ?>
+                    <?php if ($pageNumber === $page): ?><span class="is-current" aria-current="page"><?php echo number_format($pageNumber); ?></span><?php else: ?><a href="?<?php echo htmlspecialchars(http_build_query($pageParams), ENT_QUOTES, 'UTF-8'); ?>"><?php echo number_format($pageNumber); ?></a><?php endif; ?>
+                <?php endfor; ?>
+                <?php if ($page < $totalPages): ?>
+                    <?php $nextParams = $filterParams; $nextParams['page'] = $page + 1; $lastParams = $filterParams; $lastParams['page'] = $totalPages; ?>
+                    <a href="?<?php echo htmlspecialchars(http_build_query($nextParams), ENT_QUOTES, 'UTF-8'); ?>" aria-label="Next page">Next ›</a>
+                    <a href="?<?php echo htmlspecialchars(http_build_query($lastParams), ENT_QUOTES, 'UTF-8'); ?>" aria-label="Last page">Last »</a>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
+        <div class="activity-table-footer"><span>Showing <?php echo number_format(count($logs)); ?> of <?php echo number_format($totalLogs); ?> matching events</span><span>Newest activity appears first.</span></div>
+    </section>
 </main>
 
-<?php 
-include_once '../components/layout/admin-footer.php';
-?>
+<?php include_once '../components/layout/admin-footer.php'; ?>

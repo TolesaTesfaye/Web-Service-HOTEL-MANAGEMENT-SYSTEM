@@ -573,6 +573,7 @@ $flash = getFlashMessage();
             }
         }
     </style>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
 

@@ -19,6 +19,7 @@ requireRole('manager');
         p { color: #666; line-height: 1.6; }
         .btn { padding: 12px 30px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; text-decoration: none; border-radius: 8px; display: inline-block; margin-top: 20px; font-weight: 600; }
     </style>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
     <div class="header">

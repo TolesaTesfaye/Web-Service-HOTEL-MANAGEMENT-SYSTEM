@@ -211,6 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: #5a6268;
         }
     </style>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
     <div class="header">

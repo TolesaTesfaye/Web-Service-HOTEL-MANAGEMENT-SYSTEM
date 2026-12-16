@@ -1,54 +1,135 @@
 <?php
 /**
  * LUXESTAY Bookings Management
- * Admin bookings management page
+ * Administration view of reservation records across the platform.
  */
 
 require_once '../includes/functions.php';
+require_once '../classes/Database.php';
 requireRole('admin');
 
 $currentUser = getCurrentUser();
+$db = new Database();
+$conn = $db->getConnection();
 
-// Page configuration
-$pageTitle = 'All Bookings';
-$pageDescription = 'Manage all bookings';
+$pageTitle = 'Bookings';
+$pageDescription = 'Review reservation records across LUXESTAY';
+$additionalCSS = [
+    '../assets/css/admin-dashboard.css',
+    '../assets/css/admin-bookings.css',
+];
+$additionalJS = ['../assets/js/admin-bookings.js'];
 
-// Include LUXESTAY layout components
+$flash = getFlashMessage();
+$flashMessage = (string) ($flash['message'] ?? '');
+$flashType = ($flash['type'] ?? '') === 'success' ? 'success' : 'error';
+
+$stmt = $conn->query("SELECT b.booking_id, b.customer_id, b.room_id, b.check_in_date,
+                      b.check_out_date, b.num_guests, b.total_price, b.booking_status,
+                      b.booking_date, b.special_requests,
+                      u.full_name as customer_name, u.email as customer_email,
+                      r.room_number, rt.type_name,
+                      h.hotel_id, h.hotel_name, h.city, h.country, h.status as hotel_status
+                      FROM bookings b
+                      LEFT JOIN users u ON b.customer_id = u.user_id
+                      LEFT JOIN rooms r ON b.room_id = r.room_id
+                      LEFT JOIN room_types rt ON r.room_type_id = rt.room_type_id
+                      LEFT JOIN hotels h ON r.hotel_id = h.hotel_id
+                      ORDER BY b.booking_date DESC, b.booking_id DESC");
+$bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$bookingStats = [
+    'total' => count($bookings),
+    'pending' => 0,
+    'confirmed' => 0,
+    'completed' => 0,
+    'cancelled' => 0,
+];
+$bookingStatuses = [];
+foreach ($bookings as $bookingRecord) {
+    $status = strtolower($bookingRecord['booking_status'] ?? 'unknown');
+    $bookingStatuses[$status] = ($bookingStatuses[$status] ?? 0) + 1;
+    if (isset($bookingStats[$status])) $bookingStats[$status]++;
+}
+ksort($bookingStatuses);
+
+// Include the shared admin shell and page-specific styles.
 include_once '../components/layout/admin-header.php';
 include_once '../components/layout/admin-sidebar.php';
 include_once '../components/layout/admin-topbar.php';
 ?>
 
-<!-- Main Content -->
-<main class="main-content">
-    <!-- Page Header -->
-    <div class="page-header">
+<main class="main-content admin-dashboard admin-bookings" id="main-content">
+    <section class="bookings-page-heading" aria-labelledby="bookings-title">
         <div>
-            <h1 class="page-title">All Bookings</h1>
-            <p class="page-subtitle">Manage all hotel bookings</p>
+            <span class="dashboard-eyebrow"><i></i> ADMINISTRATION / RESERVATIONS</span>
+            <h1 id="bookings-title">Bookings<span>.</span></h1>
+            <p>Review reservation activity and stay details across the LUXESTAY platform.</p>
         </div>
-    </div>
+        <div class="bookings-heading-note"><span class="bookings-note-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span><strong><?php echo number_format($bookingStats['total']); ?> reservations</strong><small>all booking records</small></span></div>
+    </section>
 
-    <div class="card">
-        <div class="card-body" style="text-align: center; padding: 60px 20px;">
-            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 20px; color: #C9A45C;">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <h1 style="font-size: 2em; margin-bottom: 20px; color: #14243A;">Bookings Management</h1>
-            <p style="color: #666; line-height: 1.6; max-width: 600px; margin: 0 auto;">
-                Full bookings management interface will be implemented in Phase 3.<br>
-                This will include booking listing, filtering, status updates, and detailed views.
-            </p>
-            <a href="dashboard.php" class="btn btn-primary" style="margin-top: 30px;">
-                ← Back to Dashboard
-            </a>
+    <?php if ($flashMessage !== ''): ?>
+        <div class="bookings-alert bookings-alert-<?php echo htmlspecialchars($flashType, ENT_QUOTES, 'UTF-8'); ?>" role="<?php echo $flashType === 'error' ? 'alert' : 'status'; ?>" aria-live="polite"><span class="bookings-alert-icon" aria-hidden="true"><?php echo $flashType === 'success' ? '✓' : '!'; ?></span><span><?php echo htmlspecialchars($flashMessage, ENT_QUOTES, 'UTF-8'); ?></span></div>
+    <?php endif; ?>
+
+    <section class="bookings-metrics" aria-label="Reservation status totals">
+        <article class="booking-metric booking-metric-blue"><span class="booking-metric-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><div><span>Total bookings</span><strong><?php echo number_format($bookingStats['total']); ?></strong></div><small>All statuses</small></article>
+        <article class="booking-metric booking-metric-amber"><span class="booking-metric-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><span>Pending</span><strong><?php echo number_format($bookingStats['pending']); ?></strong></div><small>Awaiting review</small></article>
+        <article class="booking-metric booking-metric-green"><span class="booking-metric-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><div><span>Confirmed</span><strong><?php echo number_format($bookingStats['confirmed']); ?></strong></div><small>Confirmed reservations</small></article>
+        <article class="booking-metric booking-metric-violet"><span class="booking-metric-icon"><svg viewBox="0 0 24 24"><path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><span>Completed</span><strong><?php echo number_format($bookingStats['completed']); ?></strong></div><small>Completed stays</small></article>
+        <article class="booking-metric booking-metric-red"><span class="booking-metric-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span><div><span>Cancelled</span><strong><?php echo number_format($bookingStats['cancelled']); ?></strong></div><small>Cancelled reservations</small></article>
+    </section>
+
+    <section class="booking-directory" aria-labelledby="booking-directory-title">
+        <div class="booking-directory-heading"><div><span class="panel-kicker">RESERVATION DIRECTORY</span><h2 id="booking-directory-title">All bookings</h2><p>Search by booking number, guest or property; narrow by reservation status.</p></div><span class="booking-directory-count"><strong><?php echo number_format(count($bookings)); ?></strong> records</span></div>
+        <div class="booking-filters" role="search" aria-label="Filter bookings">
+            <label class="booking-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><span class="visually-hidden">Search bookings</span><input id="booking-search" type="search" placeholder="Search guest, hotel or booking number" autocomplete="off"></label>
+            <label class="visually-hidden" for="booking-status-filter">Filter by booking status</label><select class="booking-filter-select" id="booking-status-filter"><option value="">All statuses</option><?php foreach ($bookingStatuses as $statusName => $statusCount): ?><option value="<?php echo htmlspecialchars($statusName, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(ucfirst($statusName), ENT_QUOTES, 'UTF-8'); ?> (<?php echo number_format($statusCount); ?>)</option><?php endforeach; ?></select>
+            <button type="button" class="booking-filter-clear" id="clear-booking-filters">Clear filters</button>
         </div>
-    </div>
+
+        <div class="booking-table-wrap">
+            <table class="admin-booking-table">
+                <thead><tr><th scope="col">Reservation</th><th scope="col">Guest</th><th scope="col">Property / room</th><th scope="col">Stay dates</th><th scope="col">Guests</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Property</th></tr></thead>
+                <tbody id="booking-table-body">
+                    <?php foreach ($bookings as $bookingRecord): ?>
+                        <?php
+                        $recordId = (int) $bookingRecord['booking_id'];
+                        $recordStatus = strtolower($bookingRecord['booking_status'] ?? 'unknown');
+                        $safeStatus = in_array($recordStatus, ['pending', 'confirmed', 'completed', 'cancelled'], true) ? $recordStatus : 'other';
+                        $searchText = strtolower(implode(' ', [
+                            (string) $recordId,
+                            $bookingRecord['customer_name'] ?? '',
+                            $bookingRecord['customer_email'] ?? '',
+                            $bookingRecord['hotel_name'] ?? '',
+                            $bookingRecord['city'] ?? '',
+                            $bookingRecord['room_number'] ?? '',
+                        ]));
+                        $checkInTimestamp = !empty($bookingRecord['check_in_date']) ? strtotime($bookingRecord['check_in_date']) : false;
+                        $checkOutTimestamp = !empty($bookingRecord['check_out_date']) ? strtotime($bookingRecord['check_out_date']) : false;
+                        $hotelId = (int) ($bookingRecord['hotel_id'] ?? 0);
+                        ?>
+                        <tr class="booking-row" data-search-text="<?php echo htmlspecialchars($searchText, ENT_QUOTES, 'UTF-8'); ?>" data-booking-status="<?php echo htmlspecialchars($recordStatus, ENT_QUOTES, 'UTF-8'); ?>">
+                            <td><span class="booking-number-cell">#<?php echo str_pad((string) $recordId, 5, '0', STR_PAD_LEFT); ?></span><small class="booking-created-cell"><?php echo !empty($bookingRecord['booking_date']) ? htmlspecialchars(formatDate($bookingRecord['booking_date'], 'M d, Y'), ENT_QUOTES, 'UTF-8') : '—'; ?></small></td>
+                            <td><span class="booking-primary-cell"><?php echo htmlspecialchars($bookingRecord['customer_name'] ?? 'Guest', ENT_QUOTES, 'UTF-8'); ?></span><small class="booking-secondary-cell"><?php echo htmlspecialchars($bookingRecord['customer_email'] ?? 'No email listed', ENT_QUOTES, 'UTF-8'); ?></small></td>
+                            <td><span class="booking-primary-cell"><?php echo htmlspecialchars($bookingRecord['hotel_name'] ?? 'Hotel unavailable', ENT_QUOTES, 'UTF-8'); ?></span><small class="booking-secondary-cell"><?php echo htmlspecialchars($bookingRecord['type_name'] ?? 'Room', ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars((string) ($bookingRecord['room_number'] ?? '—'), ENT_QUOTES, 'UTF-8'); ?></small></td>
+                            <td><span class="booking-date-range"><?php echo $checkInTimestamp ? date('M j', $checkInTimestamp) : '—'; ?> <i>→</i> <?php echo $checkOutTimestamp ? date('M j, Y', $checkOutTimestamp) : '—'; ?></span></td>
+                            <td class="booking-guest-count"><?php echo number_format((int) ($bookingRecord['num_guests'] ?? 0)); ?></td>
+                            <td class="booking-amount-cell"><?php echo htmlspecialchars(formatCurrency((float) ($bookingRecord['total_price'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><span class="admin-booking-status status-<?php echo htmlspecialchars($safeStatus, ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars(ucfirst($recordStatus), ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td><?php if ($hotelId > 0 && ($bookingRecord['hotel_status'] ?? '') === 'active'): ?><a href="../customer/hotel-details.php?id=<?php echo $hotelId; ?>" class="booking-property-link" target="_blank" rel="noopener noreferrer" aria-label="Open <?php echo htmlspecialchars($bookingRecord['hotel_name'] ?? 'hotel', ENT_QUOTES, 'UTF-8'); ?>">Open <span aria-hidden="true">↗</span></a><?php else: ?><span class="booking-no-property">—</span><?php endif; ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <div class="booking-no-results" id="booking-no-results" hidden><span>⌕</span><strong>No bookings match these filters</strong><p>Try a different search or status.</p></div>
+            <?php if (count($bookings) === 0): ?>
+                <div class="booking-empty-state"><span class="booking-empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><strong>No booking records yet</strong><p>Reservations will appear here when guests make a booking.</p></div>
+            <?php endif; ?>
+        </div>
+        <div class="booking-table-footer"><span id="booking-visible-count" aria-live="polite">Showing <?php echo number_format(count($bookings)); ?> bookings</span><span>Records are ordered by booking date, newest first.</span></div>
+    </section>
 </main>
 
-<?php 
-include_once '../components/layout/admin-footer.php';
-?>
+<?php include_once '../components/layout/admin-footer.php'; ?>

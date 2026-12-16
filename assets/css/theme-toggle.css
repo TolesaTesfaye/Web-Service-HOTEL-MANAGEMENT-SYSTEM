@@ -1,0 +1,555 @@
+/* Persistent LUXESTAY theme control and cross-page theme tokens. */
+.theme-toggle { position: relative; z-index: 20; display: inline-flex; min-width: 38px; height: 38px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 1px solid rgba(93,157,226,.43); border-radius: 9px; background: rgba(38,132,255,.12); color: #B8D7FA; cursor: pointer; transition: background 180ms ease,border-color 180ms ease,color 180ms ease,transform 180ms ease; }
+.theme-toggle:hover { border-color: rgba(100,171,246,.8); background: rgba(38,132,255,.22); color: #FFF; transform: translateY(-1px); }
+.theme-toggle:focus-visible { outline: 2px solid #65A9FF; outline-offset: 3px; }
+.theme-toggle .theme-icon { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .theme-icon-sun { display: none; }
+.theme-toggle-label { color: inherit; font-size: 8px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.theme-toggle-floating { position: fixed; top: 16px; right: 16px; z-index: 2000; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+html[data-theme="light"] .theme-toggle { border-color: #C9D7E7; background: #EEF5FD; color: #1D5FA5; }
+html[data-theme="light"] .theme-toggle:hover { border-color: #2684FF; background: #DFEEFE; color: #125FC0; }
+@media (max-width: 540px) {
+    .theme-toggle { width: 38px; min-width: 38px; padding: 0; }
+    .theme-toggle-label { display: none; }
+}
+html[data-theme="light"] .theme-toggle .theme-icon-moon { display: none; }
+html[data-theme="light"] .theme-toggle .theme-icon-sun { display: block; }
+
+/* Shared design-system variables */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --primary-navy: #0B1726;
+    --gold-accent: #C9A45C;
+    --bg-primary: #080F1B;
+    --bg-white: #101F33;
+    --bg-hover: #15263C;
+    --bg-dark: #080F1B;
+    --bg-secondary: #0B1726;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-tertiary: #718198;
+    --text-light: #718198;
+    --text-white: #F1F5F9;
+    --border-color: #24364D;
+    --border-light: #1B2A3D;
+    --border-dark: #334A63;
+    --success: #10B981;
+    --success-light: rgba(16,185,129,.12);
+    --success-dark: #34D399;
+    --error: #EF4444;
+    --error-light: rgba(239,68,68,.12);
+    --error-dark: #FCA5A5;
+    --info: #2684FF;
+    --info-light: rgba(38,132,255,.12);
+    --info-dark: #93C5FD;
+    --color-primary: #2684FF;
+    --color-primary-dark: #1768CF;
+    --color-success: #10B981;
+    --color-success-dark: #059669;
+    --color-warning: #F59E0B;
+    --color-warning-dark: #D97706;
+    --color-danger: #EF4444;
+    --color-danger-dark: #DC2626;
+    --color-accent: #C9A45C;
+    --color-bg-secondary: #0B1726;
+    --color-text-primary: #F1F5F9;
+    --color-text-secondary: #94A3B8;
+    --color-text-tertiary: #718198;
+    --color-border: #24364D;
+    --sidebar-width: 200px;
+}
+html[data-theme="light"] {
+    color-scheme: light;
+    --primary-navy: #14243A;
+    --gold-accent: #C9A45C;
+    --bg-primary: #F6F7F9;
+    --bg-white: #FFFFFF;
+    --bg-hover: #E8EBF0;
+    --bg-dark: #0F1419;
+    --bg-secondary: #F1F4F7;
+    --text-primary: #172033;
+    --text-secondary: #6B7280;
+    --text-tertiary: #9CA3AF;
+    --text-light: #9CA3AF;
+    --text-white: #FFFFFF;
+    --border-color: #E5E7EB;
+    --border-light: #F3F4F6;
+    --border-dark: #D1D5DB;
+    --success: #16A36A;
+    --success-light: #D1FAE5;
+    --success-dark: #047857;
+    --error: #DC2626;
+    --error-light: #FEE2E2;
+    --error-dark: #991B1B;
+    --info: #3B82F6;
+    --info-light: #DBEAFE;
+    --info-dark: #1E40AF;
+    --color-primary: #2684FF;
+    --color-primary-dark: #1768CF;
+    --color-success: #10B981;
+    --color-success-dark: #059669;
+    --color-warning: #F59E0B;
+    --color-warning-dark: #D97706;
+    --color-danger: #EF4444;
+    --color-danger-dark: #DC2626;
+    --color-accent: #C9A45C;
+    --color-bg-secondary: #F1F4F7;
+    --color-text-primary: #172033;
+    --color-text-secondary: #6B7280;
+    --color-text-tertiary: #9CA3AF;
+    --color-border: #E5E7EB;
+    --home-bg: #F6F7F9;
+    --home-surface: #FFFFFF;
+    --home-card: #FFFFFF;
+    --home-input: #F4F6F9;
+    --home-blue: #2684FF;
+    --home-gold: #B88D3C;
+    --home-text: #172033;
+    --home-muted: #64748B;
+    --home-border: #DCE3EB;
+    --home-success: #059669;
+    --stay-bg: #F6F7F9;
+    --stay-surface: #FFFFFF;
+    --stay-card: #FFFFFF;
+    --stay-input: #F4F6F9;
+    --stay-blue: #2684FF;
+    --stay-gold: #A98235;
+    --stay-text: #172033;
+    --stay-muted: #64748B;
+    --stay-border: #DCE3EB;
+    --stay-green: #059669;
+    --account-bg: #F6F7F9;
+    --account-surface: #FFFFFF;
+    --account-card: #FFFFFF;
+    --account-input: #F4F6F9;
+    --account-blue: #2684FF;
+    --account-gold: #A98235;
+    --account-text: #172033;
+    --account-muted: #64748B;
+    --account-border: #DCE3EB;
+    --account-green: #059669;
+    --account-red: #DC2626;
+    --auth-bg: #F6F7F9;
+    --auth-surface: #FFFFFF;
+    --auth-card: #FFFFFF;
+    --auth-input: #F4F6F9;
+    --auth-blue: #2684FF;
+    --auth-text: #172033;
+    --auth-muted: #64748B;
+    --auth-border: #DCE3EB;
+    --auth-success: #059669;
+    --auth-error: #DC2626;
+    --auth-gold: #A98235;
+    --admin-bg: #F6F7F9;
+    --admin-surface: #FFFFFF;
+    --admin-card: #FFFFFF;
+    --admin-input: #F4F6F9;
+    --admin-blue: #2684FF;
+    --admin-gold: #A98235;
+    --admin-text: #172033;
+    --admin-muted: #64748B;
+    --admin-border: #DCE3EB;
+    --admin-green: #059669;
+    --admin-red: #DC2626;
+}
+
+/* Legacy light layouts: dark-mode surface, typography and field treatment. */
+html[data-theme="dark"] body { background-color: #080F1B !important; color: #F1F5F9 !important; }
+html[data-theme="dark"] .navbar,
+html[data-theme="dark"] .navbar-container,
+html[data-theme="dark"] .header,
+html[data-theme="dark"] .topbar { background: #0B1726 !important; border-color: #24364D !important; color: #F1F5F9 !important; }
+html[data-theme="dark"] .header { background-image: linear-gradient(120deg,#0B1726,#10223A) !important; }
+html[data-theme="dark"] .navbar-title,
+html[data-theme="dark"] .navbar-link,
+html[data-theme="dark"] .topbar-title { color: #E8EEF6 !important; }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .content-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .hotel-card,
+html[data-theme="dark"] .booking-card,
+html[data-theme="dark"] .info-card,
+html[data-theme="dark"] .profile-card,
+html[data-theme="dark"] .stats-card,
+html[data-theme="dark"] .quick-links,
+html[data-theme="dark"] .filters-section,
+html[data-theme="dark"] .error-container,
+html[data-theme="dark"] .register-container,
+html[data-theme="dark"] .login-container,
+html[data-theme="dark"] .search-box,
+html[data-theme="dark"] .room-category,
+html[data-theme="dark"] .room-option,
+html[data-theme="dark"] .hotel-info,
+html[data-theme="dark"] .booking-summary,
+html[data-theme="dark"] .booking-form,
+html[data-theme="dark"] .order-summary { background-color: #101F33 !important; border-color: #24364D !important; color: #F1F5F9 !important; }
+html[data-theme="dark"] .main-container,
+html[data-theme="dark"] .main-content,
+html[data-theme="dark"] .featured,
+html[data-theme="dark"] .stats,
+html[data-theme="dark"] .content-area { background-color: #080F1B !important; color: #F1F5F9 !important; }
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .form-input { border-color: #2A3D55 !important; background-color: #15263C !important; color: #F1F5F9 !important; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #8293A8 !important; }
+html[data-theme="dark"] label,
+html[data-theme="dark"] .form-label,
+html[data-theme="dark"] .search-label { color: #D2DCE8 !important; }
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] .page-title,
+html[data-theme="dark"] .card-title,
+html[data-theme="dark"] .hotel-name { color: #F1F5F9 !important; }
+html[data-theme="dark"] p,
+html[data-theme="dark"] small,
+html[data-theme="dark"] .page-subtitle,
+html[data-theme="dark"] .text-secondary,
+html[data-theme="dark"] .detail-label { color: #94A3B8; }
+html[data-theme="dark"] .table,
+html[data-theme="dark"] .table-wrapper,
+html[data-theme="dark"] table { background: #101F33 !important; color: #E2EAF2 !important; }
+html[data-theme="dark"] .table thead,
+html[data-theme="dark"] table thead,
+html[data-theme="dark"] .table th,
+html[data-theme="dark"] table th { background: #0B1726 !important; color: #C5D1DF !important; border-color: #24364D !important; }
+html[data-theme="dark"] .table td,
+html[data-theme="dark"] table td { color: #D0DAE5 !important; border-color: rgba(148,163,184,.13) !important; }
+html[data-theme="dark"] .table tbody tr:hover,
+html[data-theme="dark"] table tbody tr:hover { background: rgba(38,132,255,.07) !important; }
+html[data-theme="dark"] .sidebar { background: #0B1726 !important; border-color: #24364D !important; }
+html[data-theme="dark"] .sidebar-nav-item { color: #A7B5C6 !important; }
+html[data-theme="dark"] .sidebar-nav-item.active { background: rgba(38,132,255,.13) !important; color: #EAF3FC !important; }
+html[data-theme="dark"] .dropdown-menu { border-color: #2A3D55 !important; background: #0D1A2A !important; color: #E5EDF6 !important; }
+html[data-theme="dark"] .alert { border-color: #33465D !important; background: #142238 !important; color: #E5EDF6 !important; }
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] .hero-section,
+html[data-theme="dark"] .header-section,
+html[data-theme="dark"] .search-header { background-color: #0B1726 !important; color: #F1F5F9 !important; }
+html[data-theme="dark"] .footer { background: #070D16 !important; color: #F1F5F9 !important; }
+html[data-theme="dark"] .filters-sidebar,
+html[data-theme="dark"] .results-header,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .booking-form,
+html[data-theme="dark"] .form-section,
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .summary-hotel,
+html[data-theme="dark"] .summary-room,
+html[data-theme="dark"] .summary-dates,
+html[data-theme="dark"] .summary-breakdown { border-color: #24364D !important; background-color: #101F33 !important; color: #F1F5F9 !important; }
+html[data-theme="dark"] .filter-input,
+html[data-theme="dark"] .sort-select,
+html[data-theme="dark"] .form-textarea,
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group select { border-color: #2A3D55 !important; background: #15263C !important; color: #F1F5F9 !important; }
+html[data-theme="dark"] .results-count,
+html[data-theme="dark"] .sort-label,
+html[data-theme="dark"] .filter-label,
+html[data-theme="dark"] .filter-star-option,
+html[data-theme="dark"] .form-hint,
+html[data-theme="dark"] .date-label,
+html[data-theme="dark"] .breakdown-label { color: #94A3B8 !important; }
+html[data-theme="dark"] .price-amount,
+html[data-theme="dark"] .date-value,
+html[data-theme="dark"] .breakdown-value,
+html[data-theme="dark"] .total-value { color: #F1F5F9 !important; }
+html[data-theme="dark"] .hotel-amenities,
+html[data-theme="dark"] .amenity-badge,
+html[data-theme="dark"] .progress-section { border-color: #24364D !important; background: #101F33 !important; color: #DCE5EF !important; }
+
+/* Light preference for the same shared application surfaces. */
+html[data-theme="light"] body { background-color: #F4F6F9; color: #172033; }
+html[data-theme="light"] .navbar,
+html[data-theme="light"] .navbar-container,
+html[data-theme="light"] .header,
+html[data-theme="light"] .topbar { background: rgba(255,255,255,.96); border-color: #E5E7EB; color: #172033; }
+html[data-theme="light"] .header { background-image: linear-gradient(120deg,#14243A,#1A3A5A); color: #FFF; }
+html[data-theme="light"] .navbar-title,
+html[data-theme="light"] .navbar-link,
+html[data-theme="light"] .topbar-title { color: #172033; }
+html[data-theme="light"] .card,
+html[data-theme="light"] .content-card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .hotel-card,
+html[data-theme="light"] .booking-card,
+html[data-theme="light"] .info-card,
+html[data-theme="light"] .profile-card,
+html[data-theme="light"] .stats-card,
+html[data-theme="light"] .quick-links,
+html[data-theme="light"] .filters-section,
+html[data-theme="light"] .error-container,
+html[data-theme="light"] .register-container,
+html[data-theme="light"] .login-container,
+html[data-theme="light"] .search-box,
+html[data-theme="light"] .room-category,
+html[data-theme="light"] .room-option,
+html[data-theme="light"] .hotel-info,
+html[data-theme="light"] .booking-summary,
+html[data-theme="light"] .booking-form,
+html[data-theme="light"] .order-summary { background-color: #FFF; border-color: #E1E6EC; color: #172033; }
+html[data-theme="light"] .main-container,
+html[data-theme="light"] .main-content,
+html[data-theme="light"] .featured,
+html[data-theme="light"] .stats,
+html[data-theme="light"] .content-area { background-color: #F4F6F9; color: #172033; }
+html[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="light"] select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] .form-input { border-color: #D5DCE5; background-color: #FFF; color: #172033; }
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4,
+html[data-theme="light"] .page-title,
+html[data-theme="light"] .card-title,
+html[data-theme="light"] .hotel-name { color: #172033; }
+html[data-theme="light"] p,
+html[data-theme="light"] small,
+html[data-theme="light"] .page-subtitle,
+html[data-theme="light"] .text-secondary,
+html[data-theme="light"] .detail-label { color: #6B7280; }
+html[data-theme="light"] .sidebar { background: #14243A; }
+html[data-theme="light"] .dropdown-menu { border-color: #E5E7EB; background: #FFF; color: #172033; }
+html[data-theme="light"] .hero,
+html[data-theme="light"] .hero-section,
+html[data-theme="light"] .header-section,
+html[data-theme="light"] .search-header { background-color: #14243A; color: #FFF; }
+html[data-theme="light"] .footer { background: #14243A; color: #FFF; }
+
+/* Light theme for the newer LUXESTAY account, marketplace and admin screens. */
+html[data-theme="light"] body { background: #F4F6F9 !important; color: #172033 !important; }
+html[data-theme="light"] .main-wrapper,
+html[data-theme="light"] .main-content.admin-dashboard { background: #F4F6F9 !important; color: #172033 !important; }
+html[data-theme="light"] .sidebar { background: #FFFFFF !important; border-color: #E1E6EC !important; box-shadow: 2px 0 15px rgba(20,36,58,.06); }
+html[data-theme="light"] .sidebar-brand-text,
+html[data-theme="light"] .sidebar-user-name { color: #172033 !important; }
+html[data-theme="light"] .sidebar-nav-title,
+html[data-theme="light"] .sidebar-user-role { color: #7B8795 !important; }
+html[data-theme="light"] .sidebar-nav-item { color: #526174 !important; }
+html[data-theme="light"] .sidebar-nav-item:hover { background: #F1F5F9 !important; color: #14243A !important; }
+html[data-theme="light"] .sidebar-nav-item.active { border-color: rgba(38,132,255,.16) !important; background: rgba(38,132,255,.09) !important; color: #1D5EA8 !important; }
+html[data-theme="light"] .topbar { background: rgba(255,255,255,.96) !important; border-color: #E1E6EC !important; }
+html[data-theme="light"] .topbar-title,
+html[data-theme="light"] .topbar-user-name { color: #172033 !important; }
+html[data-theme="light"] .topbar-user-role { color: #758195 !important; }
+html[data-theme="light"] .topbar-search .search-input { border-color: #DCE3EB !important; background: #F6F8FA !important; }
+html[data-theme="light"] .topbar-search .form-input { color: #172033 !important; }
+html[data-theme="light"] .dropdown-menu { border-color: #DCE3EB !important; background: #FFFFFF !important; color: #172033 !important; }
+html[data-theme="light"] .admin-kpi,
+html[data-theme="light"] .dashboard-panel,
+html[data-theme="light"] .users-stat-card,
+html[data-theme="light"] .users-directory-panel,
+html[data-theme="light"] .hotel-metric,
+html[data-theme="light"] .hotel-directory,
+html[data-theme="light"] .room-metric,
+html[data-theme="light"] .rooms-directory,
+html[data-theme="light"] .booking-metric,
+html[data-theme="light"] .booking-directory,
+html[data-theme="light"] .activity-metric,
+html[data-theme="light"] .activity-directory { border-color: #DCE3EB !important; background: #FFFFFF !important; color: #172033 !important; box-shadow: 0 7px 22px rgba(20,36,58,.06); }
+html[data-theme="light"] .admin-dashboard h1,
+html[data-theme="light"] .admin-dashboard h2,
+html[data-theme="light"] .admin-dashboard h3,
+html[data-theme="light"] .admin-dashboard strong { color: #172033; }
+html[data-theme="light"] .users-toolbar,
+html[data-theme="light"] .hotel-filters,
+html[data-theme="light"] .rooms-filters,
+html[data-theme="light"] .booking-filters,
+html[data-theme="light"] .activity-filters { border-color: #E3E8EE !important; background: #F7F9FB !important; }
+html[data-theme="light"] .users-search,
+html[data-theme="light"] .users-filter,
+html[data-theme="light"] .hotel-search-field,
+html[data-theme="light"] .hotel-status-filter,
+html[data-theme="light"] .rooms-search-field,
+html[data-theme="light"] .room-filter-select,
+html[data-theme="light"] .booking-search-field,
+html[data-theme="light"] .booking-filter-select,
+html[data-theme="light"] .activity-search-field,
+html[data-theme="light"] .activity-action-filter { border-color: #D5DDE6 !important; background: #FFFFFF !important; color: #24364B !important; }
+html[data-theme="light"] .users-search input,
+html[data-theme="light"] .hotel-search-field input,
+html[data-theme="light"] .rooms-search-field input,
+html[data-theme="light"] .booking-search-field input,
+html[data-theme="light"] .activity-search-field input { color: #172033 !important; }
+html[data-theme="light"] .users-table,
+html[data-theme="light"] .hotel-table,
+html[data-theme="light"] .rooms-table,
+html[data-theme="light"] .admin-booking-table,
+html[data-theme="light"] .activity-table { background: #FFFFFF !important; }
+html[data-theme="light"] .users-table th,
+html[data-theme="light"] .hotel-table th,
+html[data-theme="light"] .rooms-table th,
+html[data-theme="light"] .admin-booking-table th,
+html[data-theme="light"] .activity-table th { background: #F4F7FA !important; color: #627186 !important; border-color: #E3E8EE !important; }
+html[data-theme="light"] .users-table td,
+html[data-theme="light"] .hotel-table td,
+html[data-theme="light"] .rooms-table td,
+html[data-theme="light"] .admin-booking-table td,
+html[data-theme="light"] .activity-table td { color: #465568 !important; border-color: #E8EDF2 !important; }
+html[data-theme="light"] .users-table tr:hover,
+html[data-theme="light"] .hotel-table tr:hover,
+html[data-theme="light"] .rooms-table tr:hover,
+html[data-theme="light"] .admin-booking-table tr:hover,
+html[data-theme="light"] .activity-table tr:hover { background: #F6F9FC !important; }
+html[data-theme="light"] .users-page-heading h1,
+html[data-theme="light"] .hotels-page-heading h1,
+html[data-theme="light"] .rooms-page-heading h1,
+html[data-theme="light"] .bookings-page-heading h1,
+html[data-theme="light"] .activity-page-heading h1 { color: #172033 !important; }
+html[data-theme="light"] .directory-heading h2,
+html[data-theme="light"] .hotel-directory-heading h2,
+html[data-theme="light"] .rooms-directory-heading h2,
+html[data-theme="light"] .booking-directory-heading h2,
+html[data-theme="light"] .activity-directory-heading h2 { color: #172033 !important; }
+html[data-theme="light"] .users-stat-card strong,
+html[data-theme="light"] .hotel-metric strong,
+html[data-theme="light"] .room-metric strong,
+html[data-theme="light"] .booking-metric strong,
+html[data-theme="light"] .activity-metric strong,
+html[data-theme="light"] .kpi-value { color: #172033 !important; }
+html[data-theme="light"] .site-header,
+html[data-theme="light"] .account-header,
+html[data-theme="light"] .hotel-header,
+html[data-theme="light"] .api-header { border-color: #E1E6EC !important; background: rgba(255,255,255,.95) !important; }
+html[data-theme="light"] .brand-copy strong,
+html[data-theme="light"] .nav-link,
+html[data-theme="light"] .account-nav-link,
+html[data-theme="light"] .hotel-nav-link,
+html[data-theme="light"] .nav-login { color: #24364B !important; }
+html[data-theme="light"] .brand-copy small { color: #718096 !important; }
+html[data-theme="light"] .account-hero,
+html[data-theme="light"] .confirmation-hero { border-color: #DCE3EB !important; background: linear-gradient(110deg,#E9F1FA,#F7F9FC) !important; }
+html[data-theme="light"] .account-hero-copy h1,
+html[data-theme="light"] .profile-identity h1,
+html[data-theme="light"] .confirmation-copy h1 { color: #172033 !important; }
+html[data-theme="light"] .account-hero-copy > p,
+html[data-theme="light"] .profile-identity p,
+html[data-theme="light"] .confirmation-copy p { color: #5F6F82 !important; }
+html[data-theme="light"] .account-stats,
+html[data-theme="light"] .stay-summary-strip,
+html[data-theme="light"] .profile-card,
+html[data-theme="light"] .profile-summary-card,
+html[data-theme="light"] .profile-quick-card,
+html[data-theme="light"] .booking-card,
+html[data-theme="light"] .confirmation-card,
+html[data-theme="light"] .payment-card,
+html[data-theme="light"] .availability-card,
+html[data-theme="light"] .nearby-card,
+html[data-theme="light"] .hotel-tab-panel,
+html[data-theme="light"] .hotel-card { border-color: #DCE3EB !important; background: #FFFFFF !important; color: #172033 !important; box-shadow: 0 7px 22px rgba(20,36,58,.06); }
+html[data-theme="light"] .account-stat strong,
+html[data-theme="light"] .booking-title-row h3,
+html[data-theme="light"] .profile-card-heading h2,
+html[data-theme="light"] .confirmation-card-heading h2,
+html[data-theme="light"] .hotel-name,
+html[data-theme="light"] .payment-total { color: #172033 !important; }
+html[data-theme="light"] .account-stat div span,
+html[data-theme="light"] .booking-location,
+html[data-theme="light"] .booking-meta strong,
+html[data-theme="light"] .confirmation-data > strong,
+html[data-theme="light"] .confirmation-data > span,
+html[data-theme="light"] .room-property strong,
+html[data-theme="light"] .nearby-info strong { color: #526174 !important; }
+html[data-theme="light"] .account-input,
+html[data-theme="light"] .search-field input,
+html[data-theme="light"] .search-field select,
+html[data-theme="light"] .stay-date-form input,
+html[data-theme="light"] .stay-date-form select { border-color: #D5DDE6 !important; background: #F8FAFC !important; color: #172033 !important; color-scheme: light; }
+html[data-theme="light"] .account-footer,
+html[data-theme="light"] .site-footer,
+html[data-theme="light"] .api-footer { border-color: #DCE3EB !important; background: #FFFFFF !important; color: #657386 !important; }
+html[data-theme="light"] .form-panel,
+html[data-theme="light"] .auth-shell { border-color: #DCE3EB !important; background: #FFFFFF !important; }
+html[data-theme="light"] .form-panel .login-heading h2,
+html[data-theme="light"] .form-panel .form-field label { color: #172033 !important; }
+html[data-theme="light"] .studio-hero,
+html[data-theme="light"] .workspace,
+html[data-theme="light"] .endpoint-section { color: #172033; }
+html[data-theme="light"] .operation-card,
+html[data-theme="light"] .hero-console,
+html[data-theme="light"] .endpoint-sidebar,
+html[data-theme="light"] .console-content { border-color: #DCE3EB !important; background: #FFFFFF !important; color: #172033 !important; }
+html[data-theme="light"] .operation-card h4,
+html[data-theme="light"] .content-heading h2,
+html[data-theme="light"] .section-title-row h3 { color: #172033 !important; }
+html[data-theme="light"] .hero:not(.property-hero),
+html[data-theme="light"] .featured-section,
+html[data-theme="light"] .stats-section,
+html[data-theme="light"] .features-section,
+html[data-theme="light"] .roles-section,
+html[data-theme="light"] .workflow-section { background-color: #F4F6F9 !important; color: #172033 !important; }
+html[data-theme="light"] .section-heading h2,
+html[data-theme="light"] .stats-intro h2,
+html[data-theme="light"] .hotel-name,
+html[data-theme="light"] .section-title { color: #172033 !important; }
+html[data-theme="light"] .feature-card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .role-card,
+html[data-theme="light"] .workflow-step,
+html[data-theme="light"] .closing-cta-inner { border-color: #DCE3EB !important; background-color: #FFFFFF !important; color: #172033 !important; }
+html[data-theme="light"] .feature-card h3,
+html[data-theme="light"] .role-card h3,
+html[data-theme="light"] .workflow-step h3,
+html[data-theme="light"] .closing-cta h2 { color: #172033 !important; }
+html[data-theme="light"] .stat-item strong,
+html[data-theme="light"] .stat-item div span,
+html[data-theme="light"] .section-heading p,
+html[data-theme="light"] .feature-card p,
+html[data-theme="light"] .role-card p,
+html[data-theme="light"] .workflow-step p { color: #64748B !important; }
+html[data-theme="light"] .property-hero { border-color: #DCE3EB; }
+html[data-theme="light"] .property-hero .property-hero-shade { background: linear-gradient(90deg,rgba(8,15,27,.88),rgba(8,15,27,.48)),linear-gradient(0deg,#080F1B 0%,transparent 42%); }
+html[data-theme="light"] .hotel-tabs { border-color: #DCE3EB; background: rgba(255,255,255,.96); }
+html[data-theme="light"] .hotel-tab { color: #5D6A7B; }
+html[data-theme="light"] .hotel-tab.is-active { color: #145BA5; background: #EAF3FD; border-color: #D2E5FA; }
+html[data-theme="light"] .hotel-description > p,
+html[data-theme="light"] .room-type-heading p,
+html[data-theme="light"] .nearby-info small { color: #637286; }
+html[data-theme="light"] .room-type-card,
+html[data-theme="light"] .room-option,
+html[data-theme="light"] .about-address-card,
+html[data-theme="light"] .hotel-about-facts > div { border-color: #E1E7EE; background: #F8FAFC; }
+html[data-theme="light"] .room-type-heading h3,
+html[data-theme="light"] .hotel-contact-info h3,
+html[data-theme="light"] .room-rate strong { color: #172033; }
+html[data-theme="light"] .confirmation-hero-aside strong,
+html[data-theme="light"] .confirmation-number strong { color: #172033; }
+html[data-theme="light"] .confirmation-hero-aside,
+html[data-theme="light"] .confirmation-number { border-color: #D7DEE7; }
+html[data-theme="light"] .confirmation-data,
+html[data-theme="light"] .payment-data { border-color: #E3E8EE; }
+html[data-theme="light"] .payment-card { background: linear-gradient(145deg,#F0F6FD,#FFFFFF) !important; }
+html[data-theme="light"] .payment-data strong,
+html[data-theme="light"] .hotel-contact-info h3 { color: #233247; }
+html[data-theme="light"] .auth-shell { box-shadow: 0 25px 70px rgba(20,36,58,.12); }
+html[data-theme="light"] .form-panel { background: #FFFFFF !important; }
+html[data-theme="light"] .profile-form-section { border-color: #E2E7EE; }
+html[data-theme="light"] .booking-filters,
+html[data-theme="light"] .filter-link.is-active { border-color: #DCE3EB; background: #F7F9FC; }
+html[data-theme="light"] .room-status-badge,
+html[data-theme="light"] .admin-booking-status,
+html[data-theme="light"] .activity-action { filter: saturate(.9); }
+html[data-theme="light"] .property-breadcrumbs span:last-child,
+html[data-theme="light"] .property-location,
+html[data-theme="light"] .property-room-count { color: #E4EAF1; }
+html[data-theme="light"] .property-price-card { background: rgba(8,15,27,.72); }
+html[data-theme="light"] .api-footer a,
+html[data-theme="light"] .footer-links a { color: #536276; }
+html[data-theme="light"] .hotel-details-layout .hotel-side-column { color: #172033; }
+html[data-theme="light"] .hotel-contact-links a { color: #385D85; }
+html[data-theme="light"] .activity-description,
+html[data-theme="light"] .activity-actor strong,
+html[data-theme="light"] .booking-primary-cell,
+html[data-theme="light"] .user-identity strong,
+html[data-theme="light"] .hotel-property-cell strong,
+html[data-theme="light"] .room-identity strong { color: #26364A !important; }
+html[data-theme="light"] .users-stat-label,
+html[data-theme="light"] .panel-kicker,
+html[data-theme="light"] .hotel-property-cell small,
+html[data-theme="light"] .room-identity small { color: #65758A !important; }
+html[data-theme="light"] .account-nav-logout,
+html[data-theme="light"] .hotel-nav-account { border-color: #D7DEE7; color: #33465C; }
+

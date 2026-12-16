@@ -202,6 +202,7 @@
             line-height: 1.6;
         }
     </style>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
     <div class="header">

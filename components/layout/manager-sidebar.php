@@ -14,11 +14,11 @@ $currentPage = basename($_SERVER['PHP_SELF'], '.php');
 <aside class="sidebar">
     <!-- Brand -->
     <div class="sidebar-brand">
-        <div class="sidebar-brand-icon"><?php echo strtoupper(substr($currentUser['full_name'], 0, 1)); ?></div>
-        <div class="sidebar-brand-text">
-            <div style="font-weight: 700; font-size: 1rem; color: var(--gold-accent); letter-spacing: 0.5px;">Manager</div>
+        <div class="sidebar-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7"/></svg>
         </div>
-        <button class="sidebar-toggle-btn" aria-label="Toggle sidebar">
+        <div class="sidebar-brand-text">LUXESTAY</div>
+        <button class="sidebar-toggle-btn" type="button" aria-label="Toggle sidebar">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="3" y1="12" x2="21" y2="12"></line>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -127,7 +127,7 @@ $currentPage = basename($_SERVER['PHP_SELF'], '.php');
     <div class="sidebar-footer">
         <div class="sidebar-user">
             <div class="sidebar-user-avatar">
-                <?php echo strtoupper(substr($currentUser['full_name'], 0, 1)); ?>
+                <?php echo htmlspecialchars(strtoupper(substr($currentUser['full_name'] ?? 'M', 0, 1)), ENT_QUOTES, 'UTF-8'); ?>
             </div>
             <div class="sidebar-user-info">
                 <div class="sidebar-user-name"><?php echo htmlspecialchars($currentUser['full_name']); ?></div>

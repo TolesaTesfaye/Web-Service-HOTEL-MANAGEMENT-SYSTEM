@@ -207,6 +207,7 @@
             color: #666;
         }
     </style>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
     <div class="header">

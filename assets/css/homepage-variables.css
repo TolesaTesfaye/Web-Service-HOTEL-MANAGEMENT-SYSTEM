@@ -1,0 +1,17 @@
+/* LUXESTAY public homepage palette */
+:root {
+    color-scheme: dark;
+    --home-bg: #080F1B;
+    --home-surface: #0B1726;
+    --home-card: #101F33;
+    --home-input: #15263C;
+    --home-blue: #2684FF;
+    --home-gold: #C9A45C;
+    --home-text: #F1F5F9;
+    --home-muted: #94A3B8;
+    --home-border: #24364D;
+    --home-success: #10B981;
+    --home-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --home-container: 1200px;
+    --home-ease: 240ms cubic-bezier(.2, .75, .25, 1);
+}

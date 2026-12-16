@@ -1,7 +1,7 @@
 <?php
 /**
  * LUXESTAY Customer Booking Confirmation Page
- * Display booking confirmation and details after successful payment
+ * Displays booking, guest, room, payment and hotel details.
  */
 
 require_once '../includes/functions.php';
@@ -12,19 +12,16 @@ requireLogin();
 requireRole('customer');
 
 $currentUser = getCurrentUser();
-
 $db = new Database();
 $conn = $db->getConnection();
 
-// Get booking ID
-$bookingId = $_GET['booking_id'] ?? 0;
-
-// Get booking details with hotel and room information
-$stmt = $conn->prepare("SELECT b.*, 
+// Get booking ID and scope lookup to the authenticated customer.
+$bookingId = filter_var($_GET['booking_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
+$stmt = $conn->prepare("SELECT b.*,
                         h.hotel_name, h.address, h.city, h.country, h.email as hotel_email, h.phone as hotel_phone,
                         r.room_number,
                         rt.type_name, rt.max_occupancy,
-                        p.amount as payment_amount, p.payment_method, p.transaction_id, p.payment_date,
+                        p.amount as payment_amount, p.payment_method, p.transaction_id, p.payment_date, p.payment_status,
                         u.full_name as guest_name, u.email as guest_email, u.phone as guest_phone
                         FROM bookings b
                         JOIN rooms r ON b.room_id = r.room_id
@@ -42,543 +39,150 @@ if (!$booking) {
     exit;
 }
 
-// Calculate nights
 $checkInDate = new DateTime($booking['check_in_date']);
 $checkOutDate = new DateTime($booking['check_out_date']);
 $nights = $checkInDate->diff($checkOutDate)->days;
+$bookingStatus = strtolower($booking['booking_status'] ?? 'unknown');
+$bookingStatusInfo = [
+    'confirmed' => ['label' => 'Booking confirmed!', 'message' => 'Your reservation has been confirmed. Keep these details handy for your arrival.', 'class' => 'confirmed'],
+    'pending' => ['label' => 'Booking received', 'message' => 'Your reservation is awaiting confirmation. You can check its status from My Bookings.', 'class' => 'pending'],
+    'completed' => ['label' => 'Stay completed', 'message' => 'We hope you had a wonderful stay. Your reservation details are saved below.', 'class' => 'completed'],
+    'cancelled' => ['label' => 'Booking cancelled', 'message' => 'This reservation is cancelled. Its details remain available for your records.', 'class' => 'cancelled'],
+];
+$statusInfo = $bookingStatusInfo[$bookingStatus] ?? ['label' => 'Reservation details', 'message' => 'Review the booking information below.', 'class' => 'neutral'];
+$paymentStatus = strtolower($booking['payment_status'] ?? '');
+$paymentStatusInfo = [
+    'completed' => ['label' => 'Paid', 'class' => 'paid'],
+    'paid' => ['label' => 'Paid', 'class' => 'paid'],
+    'pending' => ['label' => 'Pending', 'class' => 'pending'],
+    'failed' => ['label' => 'Failed', 'class' => 'failed'],
+    'refunded' => ['label' => 'Refunded', 'class' => 'refunded'],
+];
+$paymentInfo = $paymentStatusInfo[$paymentStatus] ?? ['label' => 'Not recorded', 'class' => 'unknown'];
+$bookingNumber = (int) $booking['booking_id'];
+$hotelPhoneLink = !empty($booking['hotel_phone']) ? preg_replace('/[^0-9+]/', '', $booking['hotel_phone']) : '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Booking Confirmed - HMS</title>
-    
-    <!-- Design System CSS -->
+    <meta name="theme-color" content="#080F1B">
+    <meta name="description" content="View your LUXESTAY booking confirmation and stay details.">
+    <title><?php echo htmlspecialchars($statusInfo['label'], ENT_QUOTES, 'UTF-8'); ?> — LUXESTAY</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/design-system/reset.css">
-    <link rel="stylesheet" href="../assets/css/design-system/tokens.css">
-    <link rel="stylesheet" href="../assets/css/design-system/utilities.css">
-    
-    <!-- Component CSS -->
-    <link rel="stylesheet" href="../assets/css/components/buttons.css">
-    <link rel="stylesheet" href="../assets/css/components/cards.css">
-    <link rel="stylesheet" href="../assets/css/components/badges.css">
-    
-    <style>
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--bg-primary);
-        }
-
-        /* Navigation */
-        .navbar {
-            background: white;
-            border-bottom: 1px solid var(--border-color);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-
-        .navbar-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 1rem 2rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            text-decoration: none;
-        }
-
-        .navbar-logo {
-            font-size: 2rem;
-        }
-
-        .navbar-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-navy);
-            letter-spacing: 0.5px;
-        }
-
-        .navbar-title .accent {
-            color: var(--gold-accent);
-        }
-
-        /* Success Banner */
-        .success-banner {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: white;
-            padding: 3rem 2rem;
-            text-align: center;
-        }
-
-        .success-icon {
-            font-size: 5rem;
-            margin-bottom: 1rem;
-            animation: scaleIn 0.5s ease-out;
-        }
-
-        @keyframes scaleIn {
-            0% { transform: scale(0); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-
-        .success-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 0.75rem;
-        }
-
-        .success-subtitle {
-            font-size: 1.25rem;
-            opacity: 0.95;
-        }
-
-        .booking-number {
-            display: inline-block;
-            margin-top: 1rem;
-            padding: 0.75rem 1.5rem;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
-            font-size: 1.125rem;
-            font-weight: 600;
-            letter-spacing: 1px;
-        }
-
-        /* Main Container */
-        .main-container {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 2rem 2rem;
-        }
-
-        /* Content Grid */
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        /* Info Card */
-        .info-card {
-            background: white;
-            border-radius: 12px;
-            padding: 2rem;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid var(--border-color);
-        }
-
-        .card-icon {
-            font-size: 1.5rem;
-        }
-
-        .card-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid var(--bg-secondary);
-        }
-
-        .info-row:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-        }
-
-        .info-label {
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .info-value {
-            font-weight: 600;
-            color: var(--text-primary);
-            text-align: right;
-        }
-
-        /* Full Width Card */
-        .full-card {
-            grid-column: 1 / -1;
-        }
-
-        /* Hotel Info */
-        .hotel-info {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 1.5rem;
-            padding: 1.5rem;
-            background: var(--bg-secondary);
-            border-radius: 8px;
-            margin-bottom: 1rem;
-        }
-
-        .hotel-image {
-            width: 100px;
-            height: 100px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 3rem;
-        }
-
-        .hotel-details h3 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
-        }
-
-        .hotel-location {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--text-secondary);
-            margin-bottom: 0.5rem;
-        }
-
-        .hotel-contact {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-top: 0.75rem;
-            font-size: 0.95rem;
-        }
-
-        .contact-item {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-            color: var(--text-secondary);
-        }
-
-        /* Payment Status */
-        .payment-status {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            background: rgba(34, 197, 94, 0.1);
-            color: var(--success);
-            border-radius: 6px;
-            font-weight: 600;
-        }
-
-        /* Action Buttons */
-        .action-buttons {
-            display: flex;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-
-        .btn {
-            flex: 1;
-            padding: 1rem 2rem;
-            border-radius: 8px;
-            font-weight: 600;
-            text-align: center;
-            text-decoration: none;
-            transition: transform 0.2s;
-            cursor: pointer;
-            border: none;
-            font-size: 1rem;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--gold-accent) 0%, #b8935a 100%);
-            color: white;
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--primary-navy);
-            border: 2px solid var(--primary-navy);
-        }
-
-        .btn-outline {
-            background: white;
-            color: var(--text-primary);
-            border: 2px solid var(--border-color);
-        }
-
-        /* Important Notice */
-        .notice-box {
-            background: rgba(201, 164, 92, 0.1);
-            border-left: 4px solid var(--gold-accent);
-            padding: 1.5rem;
-            border-radius: 8px;
-            margin-top: 2rem;
-        }
-
-        .notice-title {
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
-        }
-
-        .notice-text {
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .content-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .hotel-info {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-
-            .hotel-image {
-                margin: 0 auto;
-            }
-
-            .action-buttons {
-                flex-direction: column;
-            }
-
-            .success-title {
-                font-size: 2rem;
-            }
-        }
-
-        @media print {
-            .navbar, .action-buttons, .notice-box {
-                display: none;
-            }
-            
-            body {
-                background: white;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/customer-account.css">
+    <link rel="stylesheet" href="../assets/css/customer-confirmation.css">
+    <script src="../assets/js/customer-account.js" defer></script>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
-
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="navbar-container">
-            <a href="index.php" class="navbar-brand">
-                <span class="navbar-logo">🏨</span>
-                <span class="navbar-title">HMS</span>
+    <a class="skip-link" href="#main-content">Skip to confirmation</a>
+    <header class="account-header confirmation-header">
+        <nav class="account-nav page-width" aria-label="Main navigation">
+            <a class="brand" href="index.php" aria-label="LUXESTAY home">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span>
+                <span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span>
             </a>
-        </div>
-    </nav>
+            <button class="account-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="confirmation-navigation"><span></span><span></span><span></span></button>
+            <div class="account-nav-menu" id="confirmation-navigation">
+                <a class="account-nav-link" href="index.php">Discover stays</a>
+                <a class="account-nav-link is-active" href="bookings.php" aria-current="page">My bookings</a>
+                <a class="account-nav-link" href="profile.php">Profile</a>
+                <a class="account-nav-logout" href="../auth/logout.php">Log out <span aria-hidden="true">↗</span></a>
+            </div>
+        </nav>
+    </header>
 
-    <!-- Success Banner -->
-    <div class="success-banner">
-        <div class="success-icon">✅</div>
-        <h1 class="success-title">Booking Confirmed!</h1>
-        <p class="success-subtitle">Your reservation has been successfully confirmed</p>
-        <div class="booking-number">Booking #<?php echo $booking['booking_id']; ?></div>
-    </div>
+    <main id="main-content" class="confirmation-main">
+        <section class="confirmation-hero confirmation-state-<?php echo htmlspecialchars($statusInfo['class'], ENT_QUOTES, 'UTF-8'); ?>" aria-labelledby="confirmation-heading">
+            <div class="confirmation-glow" aria-hidden="true"></div>
+            <div class="page-width confirmation-hero-inner">
+                <div class="confirmation-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7 10 17l-5-5"/></svg></div>
+                <div class="confirmation-copy">
+                    <span class="confirmation-eyebrow"><i></i> LUXESTAY RESERVATION</span>
+                    <h1 id="confirmation-heading"><?php echo htmlspecialchars($statusInfo['label'], ENT_QUOTES, 'UTF-8'); ?></h1>
+                    <p><?php echo htmlspecialchars($statusInfo['message'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <div class="confirmation-number"><span>BOOKING NUMBER</span><strong>#<?php echo str_pad((string) $bookingNumber, 5, '0', STR_PAD_LEFT); ?></strong></div>
+                </div>
+                <div class="confirmation-hero-aside"><span class="hero-aside-label">PROPERTY</span><strong><?php echo htmlspecialchars($booking['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></strong><span><?php echo htmlspecialchars($booking['city'] ?? '', ENT_QUOTES, 'UTF-8'); ?><?php if (!empty($booking['country'])): ?>, <?php echo htmlspecialchars($booking['country'], ENT_QUOTES, 'UTF-8'); ?><?php endif; ?></span></div>
+            </div>
+        </section>
 
-    <!-- Main Container -->
-    <div class="main-container">
-
-        <!-- Content Grid -->
-        <div class="content-grid">
-
-            <!-- Booking Details -->
-            <div class="info-card">
-                <div class="card-header">
-                    <span class="card-icon">📅</span>
-                    <h2 class="card-title">Booking Details</h2>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Booking Number</span>
-                    <span class="info-value"><?php echo $booking['booking_id']; ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Check-in Date</span>
-                    <span class="info-value"><?php echo date('M d, Y', strtotime($booking['check_in_date'])); ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Check-out Date</span>
-                    <span class="info-value"><?php echo date('M d, Y', strtotime($booking['check_out_date'])); ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Duration</span>
-                    <span class="info-value"><?php echo $nights; ?> Night<?php echo $nights > 1 ? 's' : ''; ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Booking Status</span>
-                    <span class="info-value">
-                        <span class="badge badge-success"><?php echo ucfirst($booking['booking_status']); ?></span>
-                    </span>
-                </div>
+        <section class="page-width confirmation-body" aria-label="Booking confirmation details">
+            <div class="stay-summary-strip">
+                <div class="stay-summary-item"><span class="stay-summary-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span><small>CHECK-IN</small><strong><?php echo htmlspecialchars(date('D, M j, Y', strtotime($booking['check_in_date'])), ENT_QUOTES, 'UTF-8'); ?></strong></span></div>
+                <span class="stay-summary-divider" aria-hidden="true"></span>
+                <div class="stay-summary-item"><span class="stay-summary-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span><small>CHECK-OUT</small><strong><?php echo htmlspecialchars(date('D, M j, Y', strtotime($booking['check_out_date'])), ENT_QUOTES, 'UTF-8'); ?></strong></span></div>
+                <span class="stay-summary-divider" aria-hidden="true"></span>
+                <div class="stay-summary-item"><span class="stay-summary-icon stay-summary-gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><small>LENGTH OF STAY</small><strong><?php echo number_format($nights); ?> night<?php echo $nights === 1 ? '' : 's'; ?></strong></span></div>
+                <span class="stay-summary-divider" aria-hidden="true"></span>
+                <div class="stay-summary-item"><span class="stay-summary-icon stay-summary-green"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M22 11h-6"/></svg></span><span><small>GUESTS</small><strong><?php echo number_format((int) ($booking['num_guests'] ?? 1)); ?> guest<?php echo (int) ($booking['num_guests'] ?? 1) === 1 ? '' : 's'; ?></strong></span></div>
             </div>
 
-            <!-- Guest Information -->
-            <div class="info-card">
-                <div class="card-header">
-                    <span class="card-icon">👤</span>
-                    <h2 class="card-title">Guest Information</h2>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Guest Name</span>
-                    <span class="info-value"><?php echo htmlspecialchars($booking['guest_name']); ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Email</span>
-                    <span class="info-value"><?php echo htmlspecialchars($booking['guest_email']); ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Phone</span>
-                    <span class="info-value"><?php echo htmlspecialchars($booking['guest_phone']); ?></span>
-                </div>
-                <?php if ($booking['special_requests']): ?>
-                    <div class="info-row">
-                        <span class="info-label">Special Requests</span>
-                        <span class="info-value"><?php echo nl2br(htmlspecialchars($booking['special_requests'])); ?></span>
-                    </div>
-                <?php endif; ?>
-            </div>
-
-            <!-- Room Details -->
-            <div class="info-card">
-                <div class="card-header">
-                    <span class="card-icon">🛏️</span>
-                    <h2 class="card-title">Room Details</h2>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Room Type</span>
-                    <span class="info-value"><?php echo htmlspecialchars($booking['type_name']); ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Room Number</span>
-                    <span class="info-value"><?php echo htmlspecialchars($booking['room_number']); ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Max Occupancy</span>
-                    <span class="info-value"><?php echo $booking['max_occupancy']; ?> Guests</span>
-                </div>
-            </div>
-
-            <!-- Payment Information -->
-            <div class="info-card">
-                <div class="card-header">
-                    <span class="card-icon">💳</span>
-                    <h2 class="card-title">Payment Information</h2>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Total Amount</span>
-                    <span class="info-value" style="font-size: 1.25rem; color: var(--gold-accent);">
-                        <?php echo formatCurrency($booking['total_price']); ?>
-                    </span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Payment Method</span>
-                    <span class="info-value"><?php echo ucfirst(str_replace('_', ' ', $booking['payment_method'] ?? 'N/A')); ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Transaction ID</span>
-                    <span class="info-value"><?php echo htmlspecialchars($booking['transaction_id'] ?? 'N/A'); ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Payment Date</span>
-                    <span class="info-value"><?php echo $booking['payment_date'] ? date('M d, Y g:i A', strtotime($booking['payment_date'])) : 'N/A'; ?></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Payment Status</span>
-                    <span class="info-value">
-                        <span class="payment-status">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            Paid
-                        </span>
-                    </span>
-                </div>
-            </div>
-
-            <!-- Hotel Information -->
-            <div class="info-card full-card">
-                <div class="card-header">
-                    <span class="card-icon">🏨</span>
-                    <h2 class="card-title">Hotel Information</h2>
-                </div>
-                
-                <div class="hotel-info">
-                    <div class="hotel-image">🏨</div>
-                    <div class="hotel-details">
-                        <h3><?php echo htmlspecialchars($booking['hotel_name']); ?></h3>
-                        <div class="hotel-location">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                <circle cx="12" cy="10" r="3"></circle>
-                            </svg>
-                            <span><?php echo htmlspecialchars($booking['address']); ?>, <?php echo htmlspecialchars($booking['city']); ?>, <?php echo htmlspecialchars($booking['country']); ?></span>
+            <div class="confirmation-grid">
+                <div class="confirmation-details-column">
+                    <article class="confirmation-card">
+                        <div class="confirmation-card-heading"><span class="detail-icon detail-blue"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><div><span class="card-kicker">RESERVATION</span><h2>Booking details</h2></div><span class="booking-state-pill state-<?php echo htmlspecialchars($statusInfo['class'], ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars(ucfirst($bookingStatus), ENT_QUOTES, 'UTF-8'); ?></span></div>
+                        <div class="confirmation-data-grid">
+                            <div class="confirmation-data"><span>Booking number</span><strong>#<?php echo str_pad((string) $bookingNumber, 5, '0', STR_PAD_LEFT); ?></strong></div>
+                            <div class="confirmation-data"><span>Booking date</span><strong><?php echo !empty($booking['booking_date']) ? htmlspecialchars(date('M j, Y', strtotime($booking['booking_date'])), ENT_QUOTES, 'UTF-8') : '—'; ?></strong></div>
+                            <div class="confirmation-data"><span>Check-in date</span><strong><?php echo htmlspecialchars(date('M d, Y', strtotime($booking['check_in_date'])), ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                            <div class="confirmation-data"><span>Check-out date</span><strong><?php echo htmlspecialchars(date('M d, Y', strtotime($booking['check_out_date'])), ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                            <div class="confirmation-data"><span>Duration</span><strong><?php echo number_format($nights); ?> night<?php echo $nights === 1 ? '' : 's'; ?></strong></div>
+                            <div class="confirmation-data"><span>Booking status</span><strong><?php echo htmlspecialchars(ucfirst($bookingStatus), ENT_QUOTES, 'UTF-8'); ?></strong></div>
                         </div>
-                        <div class="hotel-contact">
-                            <div class="contact-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                                    <polyline points="22,6 12,13 2,6"></polyline>
-                                </svg>
-                                <span><?php echo htmlspecialchars($booking['hotel_email']); ?></span>
-                            </div>
-                            <div class="contact-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                                </svg>
-                                <span><?php echo htmlspecialchars($booking['hotel_phone']); ?></span>
-                            </div>
+                    </article>
+
+                    <article class="confirmation-card">
+                        <div class="confirmation-card-heading"><span class="detail-icon detail-violet"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><span class="card-kicker">PRIMARY GUEST</span><h2>Guest information</h2></div></div>
+                        <div class="confirmation-data-grid">
+                            <div class="confirmation-data"><span>Guest name</span><strong><?php echo htmlspecialchars($booking['guest_name'] ?? 'Guest', ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                            <div class="confirmation-data"><span>Email address</span><strong><?php echo htmlspecialchars($booking['guest_email'] ?? 'Not provided', ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                            <div class="confirmation-data"><span>Phone number</span><strong><?php echo htmlspecialchars($booking['guest_phone'] ?? 'Not provided', ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                            <?php if (!empty($booking['special_requests'])): ?>
+                                <div class="confirmation-data data-wide"><span>Special requests</span><strong class="special-request-value"><?php echo nl2br(htmlspecialchars($booking['special_requests'], ENT_QUOTES, 'UTF-8')); ?></strong></div>
+                            <?php endif; ?>
                         </div>
-                    </div>
+                    </article>
+
+                    <article class="confirmation-card">
+                        <div class="confirmation-card-heading"><span class="detail-icon detail-gold"><svg viewBox="0 0 24 24"><path d="M3 20V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11M2 20h20M6 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M7 12h10M7 16h10"/></svg></span><div><span class="card-kicker">YOUR ACCOMMODATION</span><h2>Room details</h2></div></div>
+                        <div class="confirmation-data-grid">
+                            <div class="confirmation-data"><span>Room type</span><strong><?php echo htmlspecialchars($booking['type_name'] ?? 'Room', ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                            <div class="confirmation-data"><span>Room number</span><strong><?php echo htmlspecialchars((string) ($booking['room_number'] ?? '—'), ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                            <div class="confirmation-data"><span>Maximum occupancy</span><strong><?php echo number_format((int) ($booking['max_occupancy'] ?? 0)); ?> guests</strong></div>
+                        </div>
+                    </article>
+
+                    <article class="confirmation-card hotel-confirmation-card">
+                        <div class="confirmation-card-heading"><span class="detail-icon detail-green"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7"/></svg></span><div><span class="card-kicker">YOUR DESTINATION</span><h2>Hotel information</h2></div></div>
+                        <div class="hotel-confirmation-content"><div class="hotel-art" aria-hidden="true"><span>LS</span></div><div class="hotel-contact-info"><h3><?php echo htmlspecialchars($booking['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></h3><p class="hotel-address"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 7-8 12-8 12S4 17 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span><?php echo htmlspecialchars(implode(', ', array_filter([$booking['address'] ?? '', $booking['city'] ?? '', $booking['country'] ?? ''])), ENT_QUOTES, 'UTF-8'); ?></span></p><div class="hotel-contact-links"><?php if (!empty($booking['hotel_email'])): ?><a href="mailto:<?php echo htmlspecialchars($booking['hotel_email'], ENT_QUOTES, 'UTF-8'); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><?php echo htmlspecialchars($booking['hotel_email'], ENT_QUOTES, 'UTF-8'); ?></a><?php endif; ?><?php if (!empty($hotelPhoneLink)): ?><a href="tel:<?php echo htmlspecialchars($hotelPhoneLink, ENT_QUOTES, 'UTF-8'); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2l-5-2-2 3a14 14 0 0 1-8-8l3-2-2-5Z"/></svg><?php echo htmlspecialchars($booking['hotel_phone'], ENT_QUOTES, 'UTF-8'); ?></a><?php endif; ?></div></div></div>
+                    </article>
                 </div>
+
+                <aside class="confirmation-aside" aria-label="Payment summary and next steps">
+                    <article class="payment-card">
+                        <div class="payment-card-top"><span class="card-kicker">PAYMENT SUMMARY</span><span class="payment-status payment-<?php echo htmlspecialchars($paymentInfo['class'], ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars($paymentInfo['label'], ENT_QUOTES, 'UTF-8'); ?></span></div>
+                        <p class="payment-total-label">Total amount</p><strong class="payment-total"><?php echo htmlspecialchars(formatCurrency((float) ($booking['payment_amount'] ?? $booking['total_price'] ?? 0)), ENT_QUOTES, 'UTF-8'); ?></strong>
+                        <div class="payment-divider"></div>
+                        <div class="payment-data"><span>Payment method</span><strong><?php echo htmlspecialchars(!empty($booking['payment_method']) ? ucfirst(str_replace('_', ' ', $booking['payment_method'])) : 'Not recorded', ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                        <div class="payment-data"><span>Transaction ID</span><strong class="transaction-code"><?php echo htmlspecialchars($booking['transaction_id'] ?? 'Not recorded', ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                        <div class="payment-data"><span>Payment date</span><strong><?php echo !empty($booking['payment_date']) ? htmlspecialchars(date('M j, Y · g:i A', strtotime($booking['payment_date'])), ENT_QUOTES, 'UTF-8') : 'Not recorded'; ?></strong></div>
+                    </article>
+
+                    <div class="confirmation-actions"><a href="index.php" class="confirmation-button button-blue">Book another hotel <span aria-hidden="true">→</span></a><a href="bookings.php" class="confirmation-button button-quiet">View all bookings <span aria-hidden="true">↗</span></a><button type="button" onclick="window.print()" class="confirmation-button button-print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>Print confirmation</button></div>
+
+                    <section class="arrival-note" aria-labelledby="arrival-heading"><div class="arrival-heading"><span>✦</span><h2 id="arrival-heading">Before you arrive</h2></div><ul><li>Keep your booking number handy when contacting the property.</li><li>Check-in and check-out times are set by the hotel; confirm directly if needed.</li><li>For changes or cancellation, visit <a href="bookings.php">My Bookings</a> or contact the hotel.</li><li>Bring valid identification for check-in.</li></ul></section>
+                    <p class="confirmation-footnote">This page shows the booking and payment information currently recorded in LUXESTAY.</p>
+                </aside>
             </div>
+        </section>
+    </main>
 
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="action-buttons">
-            <a href="index.php" class="btn btn-primary">Book Another Hotel</a>
-            <a href="bookings.php" class="btn btn-secondary">View All Bookings</a>
-            <button onclick="window.print()" class="btn btn-outline">Print Confirmation</button>
-        </div>
-
-        <!-- Important Notice -->
-        <div class="notice-box">
-            <div class="notice-title">📌 Important Information</div>
-            <div class="notice-text">
-                <p>• A confirmation email has been sent to <strong><?php echo htmlspecialchars($booking['guest_email']); ?></strong></p>
-                <p>• Please present your booking number at check-in</p>
-                <p>• Check-in time: 3:00 PM | Check-out time: 11:00 AM</p>
-                <p>• For any changes or cancellations, please contact the hotel directly or visit your bookings page</p>
-                <p>• A valid ID is required at check-in</p>
-            </div>
-        </div>
-
-    </div>
-
+    <footer class="account-footer"><div class="page-width"><a href="index.php">LUXESTAY</a><span>Thoughtful stays, beautifully found.</span><a href="bookings.php">My bookings</a></div></footer>
 </body>
 </html>

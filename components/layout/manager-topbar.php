@@ -137,7 +137,7 @@ $pageTitle = $pageTitle ?? 'Dashboard';
         <div class="dropdown">
             <button class="topbar-user" data-toggle="dropdown" aria-label="User menu">
                 <div class="topbar-user-avatar">
-                    <?php echo strtoupper(substr($currentUser['full_name'], 0, 1)); ?>
+                    <?php echo htmlspecialchars(strtoupper(substr($currentUser['full_name'] ?? 'M', 0, 1)), ENT_QUOTES, 'UTF-8'); ?>
                 </div>
                 <div class="topbar-user-info">
                     <div class="topbar-user-name"><?php echo htmlspecialchars($currentUser['full_name']); ?></div>

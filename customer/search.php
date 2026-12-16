@@ -594,6 +594,7 @@ $priceRange = $stmt->fetch(PDO::FETCH_ASSOC);
             }
         }
     </style>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
 

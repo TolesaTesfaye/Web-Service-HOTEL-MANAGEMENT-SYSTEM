@@ -8,7 +8,7 @@ $pageTitle = $pageTitle ?? 'Dashboard';
 $pageDescription = $pageDescription ?? 'LUXESTAY Premium Hotel Management System';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme-default="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,6 +28,7 @@ $pageDescription = $pageDescription ?? 'LUXESTAY Premium Hotel Management System
             <link rel="stylesheet" href="<?php echo $css; ?>">
         <?php endforeach; ?>
     <?php endif; ?>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
     <a href="#main-content" class="skip-to-content">Skip to main content</a>

@@ -1,7 +1,7 @@
 <?php
 /**
  * LUXESTAY User Management
- * Admin user management page
+ * Administration view for platform accounts.
  */
 
 require_once '../includes/functions.php';
@@ -11,336 +11,115 @@ requireRole('admin');
 $user = new User();
 $currentUser = getCurrentUser();
 
-// Page configuration
-$pageTitle = 'User Management';
-$pageDescription = 'Manage system users';
+$pageTitle = 'Users';
+$pageDescription = 'Manage LUXESTAY platform users';
+$additionalCSS = [
+    '../assets/css/admin-dashboard.css',
+    '../assets/css/admin-users.css',
+];
+$additionalJS = ['../assets/js/admin-users.js'];
 
-// Handle user actions
+// Read one-time feedback from existing user create/edit/delete actions.
 $message = '';
 $messageType = '';
-
-// Get flash message
 $flash = getFlashMessage();
 if ($flash) {
-    $message = $flash['message'];
-    $messageType = $flash['type'];
+    $message = (string) ($flash['message'] ?? '');
+    $messageType = ($flash['type'] ?? '') === 'success' ? 'success' : 'error';
 }
 
-// Get all users
 $allUsers = $user->getAllUsers();
+$roleCounts = ['admin' => 0, 'manager' => 0, 'customer' => 0];
+$statusCounts = ['active' => 0, 'inactive' => 0];
+foreach ($allUsers as $record) {
+    $roleKey = strtolower($record['role'] ?? '');
+    $statusKey = strtolower($record['status'] ?? '');
+    if (isset($roleCounts[$roleKey])) $roleCounts[$roleKey]++;
+    if (isset($statusCounts[$statusKey])) $statusCounts[$statusKey]++;
+}
 
-// Include LUXESTAY layout components
+// Use the shared admin shell (which also loads the page-specific styles).
 include_once '../components/layout/admin-header.php';
 include_once '../components/layout/admin-sidebar.php';
 include_once '../components/layout/admin-topbar.php';
 ?>
 
-<!-- Main Content -->
-<main class="main-content">
-    <!-- Page Header -->
-    <div class="page-header">
+<main class="main-content admin-dashboard admin-users" id="main-content">
+    <section class="users-page-heading" aria-labelledby="users-title">
         <div>
-            <h1 class="page-title">User Management</h1>
-            <p class="page-subtitle">Manage all system users</p>
+            <span class="dashboard-eyebrow"><i></i> ADMINISTRATION / ACCESS CONTROL</span>
+            <h1 id="users-title">User management<span>.</span></h1>
+            <p>Manage account access and roles across your LUXESTAY platform.</p>
         </div>
-        <div class="page-actions">
-            <a href="user-create.php" class="btn btn-primary">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-                Create New User
-            </a>
-        </div>
-    </div>
+        <a href="user-create.php" class="users-create-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create new user <span aria-hidden="true">↗</span></a>
+    </section>
 
-    <!-- Legacy inline styles for tables (to be removed in Phase 3) -->
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f7fa;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-        
-        .header-content {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .header h1 {
-            font-size: 1.8em;
-        }
-        
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-        
-        .btn {
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: inline-block;
-            border: none;
-            cursor: pointer;
-        }
-        
-        .btn-logout {
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-        }
-        
-        .btn-logout:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
-        }
-        
-        .btn-danger {
-            background: #dc3545;
-            color: white;
-        }
-        
-        .btn-danger:hover {
-            background: #c82333;
-        }
-        
-        .btn-small {
-            padding: 5px 15px;
-            font-size: 0.9em;
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-        
-        .nav-menu {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 30px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-        
-        .nav-menu ul {
-            list-style: none;
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-        
-        .nav-menu a {
-            text-decoration: none;
-            color: #667eea;
-            font-weight: 600;
-            padding: 10px 15px;
-            border-radius: 5px;
-            transition: all 0.3s;
-        }
-        
-        .nav-menu a:hover {
-            background: #667eea;
-            color: white;
-        }
-        
-        .nav-menu a.active {
-            background: #667eea;
-            color: white;
-        }
-        
-        .card {
-            background: white;
-            border-radius: 10px;
-            padding: 25px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-        
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #f0f0f0;
-        }
-        
-        .card-header h2 {
-            color: #333;
-        }
-        
-        .alert {
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-        
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        
-        .table th {
-            text-align: left;
-            padding: 12px;
-            background: #f8f9fa;
-            font-weight: 600;
-            color: #333;
-            border-bottom: 2px solid #dee2e6;
-        }
-        
-        .table td {
-            padding: 12px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        
-        .table tr:hover {
-            background: #f8f9fa;
-        }
-        
-        .badge {
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            font-weight: 600;
-        }
-        
-        .badge-admin {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        
-        .badge-manager {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-            color: white;
-        }
-        
-        .badge-customer {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-        }
-        
-        .badge-active {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .badge-inactive {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
-        .actions {
-            display: flex;
-            gap: 10px;
-        }
-    </style>
-    
-    <!-- Alert Messages -->
-    <?php if ($message): ?>
-        <div class="alert alert-<?php echo $messageType; ?>" style="margin-bottom: 20px; padding: 15px; border-radius: 8px;">
-            <?php echo htmlspecialchars($message); ?>
+    <?php if ($message !== ''): ?>
+        <div class="users-alert users-alert-<?php echo htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>" role="<?php echo $messageType === 'error' ? 'alert' : 'status'; ?>" aria-live="polite">
+            <span class="users-alert-icon" aria-hidden="true"><?php echo $messageType === 'success' ? '✓' : '!'; ?></span>
+            <span><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></span>
         </div>
     <?php endif; ?>
-    
-    <!-- Users Card -->
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">All Users (<?php echo count($allUsers); ?>)</h2>
+
+    <section class="users-stat-grid" aria-label="User account totals">
+        <article class="users-stat-card stat-tone-blue"><span class="users-stat-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M22 11h-6"/></svg></span><div><span class="users-stat-label">Total accounts</span><strong><?php echo number_format(count($allUsers)); ?></strong></div><small>All registered users</small></article>
+        <article class="users-stat-card stat-tone-violet"><span class="users-stat-icon"><svg viewBox="0 0 24 24"><path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><span class="users-stat-label">Administrators</span><strong><?php echo number_format($roleCounts['admin']); ?></strong></div><small>Platform-wide access</small></article>
+        <article class="users-stat-card stat-tone-gold"><span class="users-stat-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7"/></svg></span><div><span class="users-stat-label">Managers</span><strong><?php echo number_format($roleCounts['manager']); ?></strong></div><small>Hotel operations access</small></article>
+        <article class="users-stat-card stat-tone-green"><span class="users-stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><span class="users-stat-label">Customers</span><strong><?php echo number_format($roleCounts['customer']); ?></strong></div><small><?php echo number_format($statusCounts['active']); ?> active accounts</small></article>
+    </section>
+
+    <section class="users-directory-panel" aria-labelledby="directory-title">
+        <div class="directory-heading">
+            <div><span class="panel-kicker">ACCOUNT DIRECTORY</span><h2 id="directory-title">All users</h2><p>Review profiles, account status and access roles.</p></div>
+            <span class="directory-total"><strong><?php echo number_format(count($allUsers)); ?></strong> total</span>
         </div>
-        <div class="card-body">
-            <?php if (count($allUsers) > 0): ?>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Username</th>
-                            <th>Full Name</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Registered</th>
-                            <th>Actions</th>
+
+        <div class="users-toolbar" role="search" aria-label="Filter users">
+            <label class="users-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><span class="visually-hidden">Search users</span><input type="search" id="user-search" placeholder="Search name, username or email" autocomplete="off"></label>
+            <label class="visually-hidden" for="role-filter">Filter by role</label>
+            <select id="role-filter" class="users-filter"><option value="">All roles</option><option value="admin">Admin</option><option value="manager">Manager</option><option value="customer">Customer</option></select>
+            <label class="visually-hidden" for="status-filter">Filter by account status</label>
+            <select id="status-filter" class="users-filter"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+            <button type="button" class="users-clear" id="clear-user-filters">Clear filters</button>
+        </div>
+
+        <div class="users-table-wrap">
+            <table class="users-table">
+                <thead><tr><th scope="col">User</th><th scope="col">Contact</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Registered</th><th scope="col" class="users-actions-heading">Actions</th></tr></thead>
+                <tbody id="users-table-body">
+                    <?php foreach ($allUsers as $userData): ?>
+                        <?php
+                        $recordId = (int) $userData['user_id'];
+                        $recordRole = strtolower($userData['role'] ?? '');
+                        $recordStatus = strtolower($userData['status'] ?? '');
+                        $roleClass = in_array($recordRole, ['admin', 'manager', 'customer'], true) ? $recordRole : 'other';
+                        $statusClass = in_array($recordStatus, ['active', 'inactive'], true) ? $recordStatus : 'other';
+                        $recordName = (string) ($userData['full_name'] ?? '');
+                        $recordUsername = (string) ($userData['username'] ?? '');
+                        $recordEmail = (string) ($userData['email'] ?? '');
+                        $recordPhone = (string) ($userData['phone'] ?? '');
+                        $userInitial = strtoupper(substr($recordName !== '' ? $recordName : $recordUsername, 0, 1));
+                        $searchText = strtolower(implode(' ', [$recordName, $recordUsername, $recordEmail, $recordPhone]));
+                        $isCurrentUser = $recordId === (int) ($currentUser['user_id'] ?? 0);
+                        ?>
+                        <tr class="user-row" data-search-text="<?php echo htmlspecialchars($searchText, ENT_QUOTES, 'UTF-8'); ?>" data-user-role="<?php echo htmlspecialchars($recordRole, ENT_QUOTES, 'UTF-8'); ?>" data-user-status="<?php echo htmlspecialchars($recordStatus, ENT_QUOTES, 'UTF-8'); ?>">
+                            <td><div class="user-cell"><span class="user-avatar avatar-<?php echo htmlspecialchars($roleClass, ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"><?php echo htmlspecialchars($userInitial, ENT_QUOTES, 'UTF-8'); ?></span><span class="user-identity"><strong><?php echo htmlspecialchars($recordName !== '' ? $recordName : $recordUsername, ENT_QUOTES, 'UTF-8'); ?><?php if ($isCurrentUser): ?><em>You</em><?php endif; ?></strong><small>@<?php echo htmlspecialchars($recordUsername, ENT_QUOTES, 'UTF-8'); ?></small></span></div></td>
+                            <td><div class="user-contact"><a href="mailto:<?php echo htmlspecialchars($recordEmail, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($recordEmail, ENT_QUOTES, 'UTF-8'); ?></a><small><?php echo htmlspecialchars($recordPhone !== '' ? $recordPhone : 'No phone listed', ENT_QUOTES, 'UTF-8'); ?></small></div></td>
+                            <td><span class="role-badge role-<?php echo htmlspecialchars($roleClass, ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars(ucfirst($recordRole !== '' ? $recordRole : 'Other'), ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td><span class="account-status status-<?php echo htmlspecialchars($statusClass, ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars(ucfirst($recordStatus !== '' ? $recordStatus : 'Unknown'), ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td class="registered-date"><?php echo !empty($userData['created_at']) ? htmlspecialchars(formatDate($userData['created_at'], 'M d, Y'), ENT_QUOTES, 'UTF-8') : '—'; ?></td>
+                            <td><div class="user-row-actions"><a class="row-action row-action-edit" href="user-edit.php?id=<?php echo $recordId; ?>" aria-label="Edit <?php echo htmlspecialchars($recordName !== '' ? $recordName : $recordUsername, ENT_QUOTES, 'UTF-8'); ?>">Edit</a><?php if (!$isCurrentUser): ?><a class="row-action row-action-delete" href="user-delete.php?id=<?php echo $recordId; ?>" data-confirm-delete="<?php echo htmlspecialchars($recordName !== '' ? $recordName : $recordUsername, ENT_QUOTES, 'UTF-8'); ?>" aria-label="Delete <?php echo htmlspecialchars($recordName !== '' ? $recordName : $recordUsername, ENT_QUOTES, 'UTF-8'); ?>">Delete</a><?php endif; ?></div></td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($allUsers as $userData): ?>
-                            <tr>
-                                <td><?php echo $userData['user_id']; ?></td>
-                                <td><strong><?php echo htmlspecialchars($userData['username']); ?></strong></td>
-                                <td><?php echo htmlspecialchars($userData['full_name']); ?></td>
-                                <td><?php echo htmlspecialchars($userData['email']); ?></td>
-                                <td><?php echo htmlspecialchars($userData['phone'] ?? 'N/A'); ?></td>
-                                <td><span class="badge badge-<?php echo $userData['role']; ?>">
-                                    <?php echo ucfirst($userData['role']); ?>
-                                </span></td>
-                                <td><span class="badge badge-<?php echo $userData['status']; ?>">
-                                    <?php echo ucfirst($userData['status']); ?>
-                                </span></td>
-                                <td><?php echo formatDate($userData['created_at'], 'M d, Y'); ?></td>
-                                <td class="actions">
-                                    <a href="user-edit.php?id=<?php echo $userData['user_id']; ?>" 
-                                       class="btn btn-primary btn-small">Edit</a>
-                                    <?php if ($userData['user_id'] != $currentUser['user_id']): ?>
-                                        <a href="user-delete.php?id=<?php echo $userData['user_id']; ?>" 
-                                           class="btn btn-danger btn-small"
-                                           onclick="return confirm('Are you sure you want to delete this user?')">Delete</a>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            <?php else: ?>
-                <div class="empty-state">
-                    <p>No users found.</p>
-                </div>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <div class="users-no-results" id="users-no-results" hidden><span>⌕</span><strong>No users match these filters</strong><p>Try a different search, role or status.</p></div>
+            <?php if (count($allUsers) === 0): ?>
+                <div class="users-empty-state"><span class="empty-users-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M22 11h-6"/></svg></span><strong>No user accounts yet</strong><p>Create a user to begin managing platform access.</p><a href="user-create.php" class="users-create-button">Create first user <span aria-hidden="true">→</span></a></div>
             <?php endif; ?>
         </div>
-    </div>
+        <div class="users-table-footer"><span id="users-visible-count" aria-live="polite">Showing <?php echo number_format(count($allUsers)); ?> users</span><span>Accounts are sorted by most recently registered.</span></div>
+    </section>
 </main>
 
-<?php 
-include_once '../components/layout/admin-footer.php';
-?>
+<?php include_once '../components/layout/admin-footer.php'; ?>

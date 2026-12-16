@@ -80,237 +80,137 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - Hotel Management System</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        
-        .register-container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-            max-width: 1000px;
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-        }
-        
-        .register-left {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 60px 40px;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        
-        .register-left h1 {
-            font-size: 2.5em;
-            margin-bottom: 20px;
-        }
-        
-        .register-left p {
-            font-size: 1.1em;
-            line-height: 1.6;
-            opacity: 0.9;
-        }
-        
-        .register-right {
-            padding: 60px 40px;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-        
-        .register-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        
-        .register-header h2 {
-            color: #333;
-            font-size: 2em;
-            margin-bottom: 10px;
-        }
-        
-        .register-header p {
-            color: #666;
-        }
-        
-        .alert {
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 0.95em;
-        }
-        
-        .alert-error {
-            background: #fee;
-            color: #c33;
-            border: 1px solid #fcc;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: 500;
-        }
-        
-        .form-group label .required {
-            color: #e74c3c;
-        }
-        
-        .form-group input {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1em;
-            transition: all 0.3s;
-        }
-        
-        .form-group input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        
-        .form-group small {
-            display: block;
-            margin-top: 5px;
-            color: #999;
-            font-size: 0.85em;
-        }
-        
-        .btn {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
-        }
-        
-        .btn:active {
-            transform: translateY(0);
-        }
-        
-        .links {
-            text-align: center;
-            margin-top: 20px;
-        }
-        
-        .links a {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 500;
-        }
-        
-        .links a:hover {
-            text-decoration: underline;
-        }
-        
-        @media (max-width: 768px) {
-            .register-container {
-                grid-template-columns: 1fr;
-            }
-            
-            .register-left {
-                display: none;
-            }
-        }
-    </style>
+    <meta name="theme-color" content="#080F1B">
+    <meta name="description" content="Create your LUXESTAY account to discover hotels and manage your reservations.">
+    <title>Create an account — LUXESTAY</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/auth.css">
+    <script src="../assets/js/auth.js" defer></script>
+    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
-    <div class="register-container">
-        <div class="register-left">
-            <h1>Join Us Today!</h1>
-            <p>Create your account and start booking your perfect hotel stays. Access exclusive deals and manage your reservations with ease.</p>
-        </div>
-        
-        <div class="register-right">
-            <div class="register-header">
-                <h2>Create Account</h2>
-                <p>Fill in your details to get started</p>
-            </div>
-            
-            <?php if ($error): ?>
-                <div class="alert alert-error"><?php echo htmlspecialchars($error); ?></div>
-            <?php endif; ?>
-            
-            <form method="POST" action="">
-                <div class="form-group">
-                    <label for="full_name">Full Name <span class="required">*</span></label>
-                    <input type="text" id="full_name" name="full_name" required 
-                           value="<?php echo isset($_POST['full_name']) ? htmlspecialchars($_POST['full_name']) : ''; ?>">
+    <main class="auth-page">
+        <section class="auth-shell register-shell" aria-label="Create a LUXESTAY account">
+            <aside class="brand-panel" aria-labelledby="brand-heading">
+                <div class="brand-image" aria-hidden="true"></div>
+                <div class="brand-overlay" aria-hidden="true"></div>
+                <a class="brand-lockup" href="../index.php" aria-label="LUXESTAY home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg>
+                    </span>
+                    <span class="brand-name"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span>
+                </a>
+
+                <div class="brand-content">
+                    <span class="brand-kicker"><i></i> YOUR NEXT STAY STARTS HERE</span>
+                    <h1 id="brand-heading">Make room for<br><span>better stays.</span></h1>
+                    <p>Create an account to discover hotels, reserve a room and keep your upcoming stays close at hand.</p>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feature-icon feature-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7M8 10h.01M12 10h.01M16 10h.01"/></svg></span>
+                            <span><strong>Discover hotel stays</strong><small>Explore properties and room options</small></span>
+                        </li>
+                        <li>
+                            <span class="feature-icon feature-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/></svg></span>
+                            <span><strong>Keep reservations together</strong><small>Review your bookings in one place</small></span>
+                        </li>
+                        <li>
+                            <span class="feature-icon feature-green" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18"/></svg></span>
+                            <span><strong>Simple customer access</strong><small>New accounts start with customer access</small></span>
+                        </li>
+                    </ul>
                 </div>
-                
-                <div class="form-group">
-                    <label for="username">Username <span class="required">*</span></label>
-                    <input type="text" id="username" name="username" required 
-                           value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>">
-                    <small>At least 3 characters, letters and numbers only</small>
+                <div class="brand-footer"><span>THOUGHTFULLY MADE FOR HOSPITALITY</span><span class="brand-footer-line"></span><span>EST. LUXESTAY</span></div>
+            </aside>
+
+            <section class="form-panel register-panel" aria-labelledby="register-heading">
+                <div class="form-panel-top"><span class="secure-label"><span class="secure-dot"></span> CREATE YOUR ACCOUNT</span><a class="top-home-link" href="../index.php"><span aria-hidden="true">←</span> Homepage</a></div>
+                <div class="form-content">
+                    <div class="form-emblem" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>
+                    </div>
+                    <div class="login-heading">
+                        <span class="form-eyebrow">A WARMER WELCOME AWAITS</span>
+                        <h2 id="register-heading">Create your account<span>.</span></h2>
+                        <p>Share a few details to get started with LUXESTAY.</p>
+                    </div>
+
+                    <?php if ($error): ?>
+                        <div class="alert alert-error" role="alert" aria-live="assertive">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                            <span><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                    <?php endif; ?>
+
+                    <form class="register-form" method="POST" action="" novalidate>
+                        <div class="register-fields-grid">
+                            <div class="form-field">
+                                <label for="full_name">Full name <span class="required-mark" aria-hidden="true">*</span></label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                                    <input type="text" id="full_name" name="full_name" required autocomplete="name" placeholder="Your full name" value="<?php echo htmlspecialchars($_POST['full_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" aria-label="Full name, required">
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <label for="username">Username <span class="required-mark" aria-hidden="true">*</span></label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                                    <input type="text" id="username" name="username" required minlength="3" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Choose a username" value="<?php echo htmlspecialchars($_POST['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="username-hint">
+                                </div>
+                                <small class="field-hint" id="username-hint">At least 3 characters.</small>
+                            </div>
+                            <div class="form-field">
+                                <label for="email">Email address <span class="required-mark" aria-hidden="true">*</span></label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+                                    <input type="email" id="email" name="email" required autocomplete="email" autocapitalize="none" placeholder="you@example.com" value="<?php echo htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <label for="phone">Phone number <span class="optional-mark">OPTIONAL</span></label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2l-5-2-2 3a14 14 0 0 1-8-8l3-2-2-5Z"/></svg></span>
+                                    <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+251…" value="<?php echo htmlspecialchars($_POST['phone'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="phone-hint">
+                                </div>
+                                <small class="field-hint" id="phone-hint">Ethiopian number format.</small>
+                            </div>
+                            <div class="form-field">
+                                <label for="password">Password <span class="required-mark" aria-hidden="true">*</span></label>
+                                <div class="input-wrap password-wrap">
+                                    <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+                                    <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters" aria-describedby="password-hint">
+                                    <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password"><svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a10.5 10.5 0 0 0 4.1-.8"/></svg></button>
+                                </div>
+                                <small class="field-hint" id="password-hint">Use at least 6 characters.</small>
+                            </div>
+                            <div class="form-field">
+                                <label for="confirm_password">Confirm password <span class="required-mark" aria-hidden="true">*</span></label>
+                                <div class="input-wrap password-wrap">
+                                    <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+                                    <input type="password" id="confirm_password" name="confirm_password" required minlength="6" autocomplete="new-password" placeholder="Enter your password again" aria-describedby="confirm-password-hint">
+                                    <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="confirm_password"><svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a10.5 10.5 0 0 0 4.1-.8"/></svg></button>
+                                </div>
+                                <small class="field-hint" id="confirm-password-hint">Enter the same password again.</small>
+                            </div>
+                        </div>
+
+                        <button class="submit-button" type="submit">
+                            <span class="submit-label">Create customer account</span>
+                            <svg class="submit-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            <span class="submit-spinner" aria-hidden="true"></span>
+                        </button>
+                        <p class="account-note"><span aria-hidden="true">✦</span> New accounts are created with customer access.</p>
+                    </form>
+
+                    <div class="register-prompt"><span>Already have an account?</span> <a href="login.php">Sign in <span aria-hidden="true">↗</span></a></div>
+                    <div class="form-divider"><span></span><i>OR</i><span></span></div>
+                    <a class="back-home-link" href="../index.php"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg> Back to homepage</a>
                 </div>
-                
-                <div class="form-group">
-                    <label for="email">Email <span class="required">*</span></label>
-                    <input type="email" id="email" name="email" required 
-                           value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>">
-                </div>
-                
-                <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" 
-                           value="<?php echo isset($_POST['phone']) ? htmlspecialchars($_POST['phone']) : ''; ?>">
-                    <small>Ethiopian format: +251XXXXXXXXX or 09XXXXXXXX</small>
-                </div>
-                
-                <div class="form-group">
-                    <label for="password">Password <span class="required">*</span></label>
-                    <input type="password" id="password" name="password" required>
-                    <small>At least 6 characters</small>
-                </div>
-                
-                <div class="form-group">
-                    <label for="confirm_password">Confirm Password <span class="required">*</span></label>
-                    <input type="password" id="confirm_password" name="confirm_password" required>
-                </div>
-                
-                <button type="submit" class="btn">Create Account</button>
-            </form>
-            
-            <div class="links">
-                <p>Already have an account? <a href="login.php">Sign in here</a></p>
-                <p><a href="../index.php">← Back to Home</a></p>
-            </div>
-        </div>
-    </div>
+                <div class="form-panel-footer"><span>© <?php echo date('Y'); ?> LUXESTAY</span><span>YOUR HOSPITALITY, IN GOOD HANDS</span></div>
+            </section>
+        </section>
+    </main>
 </body>
 </html>
