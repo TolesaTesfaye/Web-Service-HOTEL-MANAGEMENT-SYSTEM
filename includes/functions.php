@@ -24,10 +24,33 @@ function isLoggedIn() {
 
 /**
  * Check if user has specific role
+ * Checks database for latest role to handle admin role changes
  */
 function hasRole($role) {
     initSession();
-    return isLoggedIn() && $_SESSION['role'] === $role;
+    if (!isLoggedIn()) {
+        return false;
+    }
+    
+    // Refresh role from database to get latest changes
+    try {
+        $db = new Database();
+        $conn = $db->getConnection();
+        if ($conn !== null) {
+            $stmt = $conn->prepare("SELECT role FROM users WHERE user_id = ?");
+            $stmt->execute([$_SESSION['user_id']]);
+            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($result) {
+                $_SESSION['role'] = $result['role'];
+                return $result['role'] === $role;
+            }
+        }
+    } catch (Throwable $exception) {
+        error_log("Error checking role: " . $exception->getMessage());
+    }
+    
+    // Fallback to session data if database query fails
+    return $_SESSION['role'] === $role;
 }
 
 /**
@@ -53,6 +76,7 @@ function requireRole($role) {
 
 /**
  * Get current user data from session
+ * Refreshes role from database to handle admin role changes
  */
 function getCurrentUser() {
     initSession();
@@ -60,6 +84,35 @@ function getCurrentUser() {
         return null;
     }
     
+    // Refresh user data from database on every request to get latest role
+    try {
+        $db = new Database();
+        $conn = $db->getConnection();
+        if ($conn !== null) {
+            $stmt = $conn->prepare("SELECT user_id, username, role, full_name, email FROM users WHERE user_id = ?");
+            $stmt->execute([$_SESSION['user_id']]);
+            $userData = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if ($userData) {
+                // Update session with latest data from database
+                $_SESSION['role'] = $userData['role'];
+                $_SESSION['full_name'] = $userData['full_name'];
+                $_SESSION['email'] = $userData['email'];
+                
+                return [
+                    'user_id' => $userData['user_id'],
+                    'username' => $userData['username'],
+                    'role' => $userData['role'],
+                    'full_name' => $userData['full_name'] ?? '',
+                    'email' => $userData['email'] ?? ''
+                ];
+            }
+        }
+    } catch (Throwable $exception) {
+        error_log("Error refreshing user data: " . $exception->getMessage());
+    }
+    
+    // Fallback to session data if database query fails
     return [
         'user_id' => $_SESSION['user_id'],
         'username' => $_SESSION['username'],
@@ -71,6 +124,7 @@ function getCurrentUser() {
 
 /**
  * Redirect based on user role
+ * Checks database for latest role to handle admin role changes
  */
 function redirectByRole() {
     initSession();
@@ -79,6 +133,23 @@ function redirectByRole() {
         exit();
     }
     
+    // Refresh role from database to get latest changes made by admin
+    try {
+        $db = new Database();
+        $conn = $db->getConnection();
+        if ($conn !== null) {
+            $stmt = $conn->prepare("SELECT role FROM users WHERE user_id = ?");
+            $stmt->execute([$_SESSION['user_id']]);
+            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($result) {
+                $_SESSION['role'] = $result['role'];
+            }
+        }
+    } catch (Throwable $exception) {
+        error_log("Error refreshing role: " . $exception->getMessage());
+    }
+    
+    // Redirect based on current role
     switch ($_SESSION['role']) {
         case 'admin':
             header('Location: /HotelManagementSystem/admin/dashboard.php');
@@ -186,20 +257,116 @@ function getFlashMessage() {
 }
 
 /**
- * Log user activity (for security audit)
+ * Get hotels assigned to a manager
+ * 
+ * @param int $manager_id Manager user ID
+ * @return array List of hotels assigned to manager
  */
-function logActivity($userId, $action, $description) {
+function getManagerHotels($manager_id) {
     try {
         $db = new Database();
         $conn = $db->getConnection();
-        
-        $query = "INSERT INTO activity_logs (user_id, action, description, ip_address, created_at) 
-                  VALUES (?, ?, ?, ?, NOW())";
-        $stmt = $conn->prepare($query);
-        $ipAddress = $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
-        $stmt->execute([$userId, $action, $description, $ipAddress]);
-    } catch (Exception $e) {
-        // Silently fail - logging shouldn't break the application
-        error_log("Activity logging failed: " . $e->getMessage());
+        if ($conn !== null) {
+            $stmt = $conn->prepare("SELECT hotel_id, hotel_name, city, country, status 
+                                    FROM hotels 
+                                    WHERE manager_id = ? 
+                                    ORDER BY hotel_name ASC");
+            $stmt->execute([$manager_id]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+    } catch (Throwable $exception) {
+        error_log("Error fetching manager hotels: " . $exception->getMessage());
     }
+    return [];
+}
+
+/**
+ * Get current working hotel for manager
+ * Returns the selected hotel or first assigned hotel
+ * 
+ * @param int $manager_id Manager user ID
+ * @return array|null Hotel data or null if no hotels assigned
+ */
+function getManagerCurrentHotel($manager_id) {
+    initSession();
+    
+    // Check if manager has selected a hotel in session
+    if (isset($_SESSION['selected_hotel_id']) && is_numeric($_SESSION['selected_hotel_id'])) {
+        $selectedHotelId = (int) $_SESSION['selected_hotel_id'];
+        
+        try {
+            $db = new Database();
+            $conn = $db->getConnection();
+            if ($conn !== null) {
+                $stmt = $conn->prepare("SELECT * FROM hotels 
+                                        WHERE hotel_id = ? AND manager_id = ? 
+                                        LIMIT 1");
+                $stmt->execute([$selectedHotelId, $manager_id]);
+                $hotel = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($hotel) {
+                    return $hotel;
+                }
+            }
+        } catch (Throwable $exception) {
+            error_log("Error fetching selected hotel: " . $exception->getMessage());
+        }
+    }
+    
+    // Return first assigned hotel if no session selection
+    $hotels = getManagerHotels($manager_id);
+    return !empty($hotels) ? $hotels[0] : null;
+}
+
+/**
+ * Set manager's current working hotel in session
+ * 
+ * @param int $manager_id Manager user ID
+ * @param int $hotel_id Hotel ID to select
+ * @return bool True if hotel belongs to manager and was set
+ */
+function setManagerCurrentHotel($manager_id, $hotel_id) {
+    initSession();
+    
+    try {
+        $db = new Database();
+        $conn = $db->getConnection();
+        if ($conn !== null) {
+            $stmt = $conn->prepare("SELECT hotel_id FROM hotels 
+                                    WHERE hotel_id = ? AND manager_id = ? 
+                                    LIMIT 1");
+            $stmt->execute([$hotel_id, $manager_id]);
+            if ($stmt->fetch(PDO::FETCH_ASSOC)) {
+                $_SESSION['selected_hotel_id'] = $hotel_id;
+                return true;
+            }
+        }
+    } catch (Throwable $exception) {
+        error_log("Error setting manager hotel: " . $exception->getMessage());
+    }
+    return false;
+}
+
+
+
+/**
+ * Log user activity (for security audit and tracking)
+ * 
+ * @param int $user_id User ID performing the action
+ * @param string $action Action type (LOGIN, LOGOUT, CREATE, UPDATE, DELETE, etc.)
+ * @param string $description Description of the activity
+ * @return bool True if logged successfully
+ */
+function logActivity($user_id, $action, $description) {
+    try {
+        $db = new Database();
+        $conn = $db->getConnection();
+        if ($conn !== null) {
+            $stmt = $conn->prepare("INSERT INTO activity_logs (user_id, action, description, timestamp) 
+                                    VALUES (?, ?, ?, NOW())");
+            return $stmt->execute([$user_id, $action, $description]);
+        }
+    } catch (Throwable $exception) {
+        error_log("Error logging activity: " . $exception->getMessage());
+    }
+    return false;
 }

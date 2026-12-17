@@ -1,0 +1,131 @@
+/**
+ * LUXESTAY Design System - Alert Components
+ * Alert/notification styles
+ */
+
+/* ============================================
+   ALERT BASE
+   ============================================ */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+    border: 1px solid;
+    animation: slideDown 300ms ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-icon {
+    display: grid;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    flex: 0 0 auto;
+    margin-top: 2px;
+}
+
+.alert-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.alert-message {
+    flex: 1;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+}
+
+.alert-close {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    flex: 0 0 auto;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: currentColor;
+    opacity: 0.6;
+    transition: opacity 150ms ease;
+    font-size: 1.25rem;
+    padding: 0;
+}
+
+.alert-close:hover {
+    opacity: 1;
+}
+
+/* ============================================
+   ALERT VARIANTS
+   ============================================ */
+
+/* Success Alert */
+.alert-success {
+    background-color: var(--success-light);
+    border-color: var(--success);
+    color: var(--success-dark);
+}
+
+.alert-success .alert-icon {
+    color: var(--success);
+}
+
+/* Error Alert */
+.alert-error {
+    background-color: var(--error-light);
+    border-color: var(--error);
+    color: var(--error-dark);
+}
+
+.alert-error .alert-icon {
+    color: var(--error);
+}
+
+/* Warning Alert */
+.alert-warning {
+    background-color: var(--warning-light);
+    border-color: var(--warning);
+    color: var(--warning-dark);
+}
+
+.alert-warning .alert-icon {
+    color: var(--warning);
+}
+
+/* Info Alert */
+.alert-info {
+    background-color: var(--info-light);
+    border-color: var(--info);
+    color: var(--info-dark);
+}
+
+.alert-info .alert-icon {
+    color: var(--info);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    .alert {
+        padding: var(--space-3) var(--space-4);
+        flex-wrap: wrap;
+    }
+
+    .alert-message {
+        flex: 1 1 100%;
+    }
+}
+

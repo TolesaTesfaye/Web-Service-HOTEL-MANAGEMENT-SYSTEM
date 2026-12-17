@@ -58,8 +58,8 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080F1B">
-    <meta name="description" content="Discover hotels and available rooms with LUXESTAY. Search destinations, compare stays and reserve your next trip.">
-    <title>LUXESTAY — Discover your next stay</title>
+    <meta name="description" content="Discover hotels and available rooms with HMS. Search destinations, compare stays and reserve your next trip.">
+    <title>HMS — Discover your next stay</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com">
@@ -73,9 +73,9 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header" id="top">
         <nav class="navbar page-width" aria-label="Main navigation">
-            <a href="index.php" class="brand" aria-label="LUXESTAY home">
+            <a href="index.php" class="brand" aria-label="HMS home">
                 <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span>
-                <span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span>
+                <span class="brand-copy"><strong>HMS</strong><small>HOTEL MANAGEMENT</small></span>
             </a>
 
             <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="customer-navigation">
@@ -152,7 +152,7 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
                         </div>
                         <button type="submit" class="search-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><span>Search hotels</span><b aria-hidden="true">→</b></button>
                     </div>
-                    <p class="search-caption"><span class="secure-icon" aria-hidden="true">✓</span> Search real properties and room availability in the LUXESTAY collection.</p>
+                    <p class="search-caption"><span class="secure-icon" aria-hidden="true">✓</span> Search real properties and room availability in the HMS collection.</p>
                 </form>
             </div>
             <div class="hero-bottom page-width"><span>DESTINATIONS TO DISCOVER</span><div class="destination-chips">
@@ -162,7 +162,7 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
             </div><span class="hero-scroll-cue"><i></i> SCROLL TO EXPLORE</span></div>
         </section>
 
-        <section class="stats-section" aria-label="Current LUXESTAY collection statistics">
+        <section class="stats-section" aria-label="Current HMS collection statistics">
             <div class="page-width stats-grid">
                 <article class="stat-item"><span class="stat-icon stat-blue"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7"/></svg></span><div><strong><?php echo number_format($totalHotels); ?></strong><span>Active hotels</span></div></article>
                 <article class="stat-item"><span class="stat-icon stat-gold"><svg viewBox="0 0 24 24"><path d="M20 10c0 7-8 12-8 12S4 17 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><strong><?php echo number_format($totalCities); ?></strong><span>Destinations</span></div></article>
@@ -173,7 +173,7 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
         <section class="featured-section" id="featured" aria-labelledby="featured-heading">
             <div class="page-width">
-                <div class="section-heading" data-reveal><div><span class="section-kicker">A PLACE TO CALL YOUR OWN</span><h2 id="featured-heading">Featured <span>stays.</span></h2><p>Explore a handpicked selection from the LUXESTAY collection.</p></div><span class="featured-count"><?php echo number_format(count($featuredHotels)); ?> FEATURED PROPERTIES</span></div>
+                <div class="section-heading" data-reveal><div><span class="section-kicker">A PLACE TO CALL YOUR OWN</span><h2 id="featured-heading">Featured <span>stays.</span></h2><p>Explore a handpicked selection from the HMS collection.</p></div><span class="featured-count"><?php echo number_format(count($featuredHotels)); ?> FEATURED PROPERTIES</span></div>
 
                 <?php if (count($featuredHotels) > 0): ?>
                     <div class="hotels-grid">
@@ -187,7 +187,7 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
                             <article class="hotel-card" data-reveal data-reveal-delay="<?php echo ($hotelIndex % 3) * 80; ?>">
                                 <a class="hotel-card-link" href="hotel-details.php?id=<?php echo $hotelId; ?>" aria-label="Explore <?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?>">
                                     <div class="hotel-visual hotel-visual-<?php echo $hotelIndex % 6; ?>" role="img" aria-label="Illustrative luxury hotel photography">
-                                        <span class="hotel-image-label"><i></i> LUXESTAY COLLECTION</span>
+                                        <span class="hotel-image-label"><i></i> HMS COLLECTION</span>
                                         <span class="hotel-image-count"><?php echo number_format($roomCount); ?> ROOMS</span>
                                         <span class="hotel-image-arrow" aria-hidden="true">↗</span>
                                     </div>
@@ -207,9 +207,6 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
             </div>
         </section>
 
-        <section class="closing-cta" aria-label="Continue exploring LUXESTAY">
-            <div class="page-width closing-cta-inner"><div><span class="section-kicker">YOUR NEXT CHAPTER BEGINS HERE</span><h2>Find a stay that feels <span>like yours.</span></h2></div><a href="#search" class="button button-primary">Explore destinations <span aria-hidden="true">↑</span></a></div>
-        </section>
     </main>
 
     <footer class="site-footer">
@@ -217,7 +214,7 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
             <div class="footer-brand-column"><a href="index.php" class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span><span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span></a><p>Your gateway to remarkable stays and thoughtful hospitality.</p></div>
             <div class="footer-links"><a href="#search">Find a stay</a><a href="#featured">Featured hotels</a><?php if ($isLoggedIn && ($currentUser['role'] ?? '') === 'customer'): ?><a href="bookings.php">My bookings</a><?php else: ?><a href="../auth/login.php">Sign in</a><?php endif; ?></div>
         </div>
-        <div class="page-width footer-bottom"><span>© <?php echo date('Y'); ?> LUXESTAY. All rights reserved.</span><a href="#top">Back to top ↑</a></div>
+        <div class="page-width footer-bottom"><span>© <?php echo date('Y'); ?> HMS. All rights reserved.</span><a href="#top">Back to top ↑</a></div>
     </footer>
 </body>
 </html>

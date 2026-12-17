@@ -8,26 +8,29 @@ require_once '../includes/functions.php';
 require_once '../classes/Database.php';
 requireRole('manager');
 
+$pageTitle = 'Bookings';
+$pageDescription = 'Manage bookings and reservations';
+$customCSS = ['../assets/css/manager-dashboard.css', '../assets/css/manager-bookings.css'];
+
 $db = new Database();
 $conn = $db->getConnection();
 $currentUser = getCurrentUser();
 
-// Page configuration
-$pageTitle = 'Bookings';
-$pageDescription = 'Manage hotel bookings';
+// Handle hotel selection from query parameter
+if (isset($_GET['hotel_id']) && is_numeric($_GET['hotel_id'])) {
+    setManagerCurrentHotel($currentUser['user_id'], (int) $_GET['hotel_id']);
+}
 
-// Get flash message
-$flash = getFlashMessage();
-
-// Get manager's hotel
-$stmt = $conn->prepare("SELECT * FROM hotels WHERE manager_id = ? LIMIT 1");
-$stmt->execute([$currentUser['user_id']]);
-$hotel = $stmt->fetch(PDO::FETCH_ASSOC);
+// Get current hotel (selected or first assigned)
+$hotel = getManagerCurrentHotel($currentUser['user_id']);
 
 if (!$hotel) {
     header('Location: dashboard.php');
     exit();
 }
+
+// Get all hotels assigned to this manager
+$managerHotels = getManagerHotels($currentUser['user_id']);
 
 // Get statistics
 $stats = [];

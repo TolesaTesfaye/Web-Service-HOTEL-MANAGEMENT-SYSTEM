@@ -24,6 +24,10 @@ $flash = getFlashMessage();
 $flashMessage = (string) ($flash['message'] ?? '');
 $flashType = ($flash['type'] ?? '') === 'success' ? 'success' : 'error';
 
+// Get list of all managers for the assignment dropdown
+$managerStmt = $conn->query("SELECT user_id, full_name, username FROM users WHERE role = 'manager' ORDER BY full_name ASC");
+$managers = $managerStmt->fetchAll(PDO::FETCH_ASSOC);
+
 // Include every hotel status for administrative visibility, with actual room counts.
 $stmt = $conn->query("SELECT h.hotel_id, h.hotel_name, h.address, h.city, h.country,
                       h.email, h.phone, h.star_rating, h.manager_id, h.status, h.created_at,
@@ -89,7 +93,7 @@ include_once '../components/layout/admin-topbar.php';
 
         <div class="hotel-table-wrap">
             <table class="hotel-table">
-                <thead><tr><th scope="col">Property</th><th scope="col">Location</th><th scope="col">Manager</th><th scope="col">Rooms</th><th scope="col">Rating</th><th scope="col">Status</th><th scope="col">Added</th><th scope="col">Preview</th></tr></thead>
+                <thead><tr><th scope="col">Property</th><th scope="col">Location</th><th scope="col">Manager</th><th scope="col">Assign Manager</th><th scope="col">Rooms</th><th scope="col">Rating</th><th scope="col">Status</th><th scope="col">Added</th><th scope="col">Preview</th></tr></thead>
                 <tbody id="hotel-table-body">
                     <?php foreach ($hotels as $hotelIndex => $hotelRecord): ?>
                         <?php
@@ -104,10 +108,23 @@ include_once '../components/layout/admin-topbar.php';
                             $hotelRecord['manager_name'] ?? '',
                         ]));
                         ?>
-                        <tr class="hotel-row" data-search-text="<?php echo htmlspecialchars($searchText, ENT_QUOTES, 'UTF-8'); ?>" data-hotel-status="<?php echo htmlspecialchars($recordStatus, ENT_QUOTES, 'UTF-8'); ?>">
+                        <tr class="hotel-row" data-search-text="<?php echo htmlspecialchars($searchText, ENT_QUOTES, 'UTF-8'); ?>" data-hotel-status="<?php echo htmlspecialchars($recordStatus, ENT_QUOTES, 'UTF-8'); ?>" data-hotel-id="<?php echo $recordId; ?>">
                             <td><div class="hotel-property-cell"><span class="property-avatar property-avatar-<?php echo $hotelIndex % 5; ?>" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7M8 10h.01M12 10h.01M16 10h.01"/></svg></span><span><strong><?php echo htmlspecialchars($hotelRecord['hotel_name'] ?? 'Unnamed property', ENT_QUOTES, 'UTF-8'); ?></strong><small>Hotel #<?php echo $recordId; ?></small></span></div></td>
                             <td><div class="hotel-location-cell"><strong><?php echo htmlspecialchars($hotelRecord['city'] ?? 'Location not set', ENT_QUOTES, 'UTF-8'); ?></strong><small><?php echo htmlspecialchars($hotelRecord['country'] ?? '', ENT_QUOTES, 'UTF-8'); ?></small></div></td>
-                            <td><?php echo htmlspecialchars($hotelRecord['manager_name'] ?? 'Unassigned', ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><span class="current-manager"><?php echo htmlspecialchars($hotelRecord['manager_name'] ?? 'Unassigned', ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td>
+                                <div class="manager-assignment-cell">
+                                    <select class="manager-dropdown" data-hotel-id="<?php echo $recordId; ?>" aria-label="Assign manager to <?php echo htmlspecialchars($hotelRecord['hotel_name'] ?? 'hotel', ENT_QUOTES, 'UTF-8'); ?>">
+                                        <option value="">— Unassigned —</option>
+                                        <?php foreach ($managers as $manager): ?>
+                                            <option value="<?php echo (int) $manager['user_id']; ?>" <?php echo ((int) ($hotelRecord['manager_id'] ?? 0) === (int) $manager['user_id']) ? 'selected' : ''; ?>>
+                                                <?php echo htmlspecialchars($manager['full_name'] . ' (' . $manager['username'] . ')', ENT_QUOTES, 'UTF-8'); ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button type="button" class="assign-manager-btn" data-hotel-id="<?php echo $recordId; ?>" title="Save manager assignment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></button>
+                                </div>
+                            </td>
                             <td><div class="hotel-room-count"><strong><?php echo number_format((int) ($hotelRecord['total_rooms'] ?? 0)); ?></strong><small><?php echo number_format((int) ($hotelRecord['available_rooms'] ?? 0)); ?> available</small></div></td>
                             <td><?php if ($rating > 0): ?><span class="hotel-rating" aria-label="<?php echo $rating; ?> out of 5 stars"><span aria-hidden="true"><?php echo str_repeat('★', $rating); ?></span><small><?php echo $rating; ?>/5</small></span><?php else: ?><span class="rating-unset">Not rated</span><?php endif; ?></td>
                             <td><span class="hotel-status status-<?php echo htmlspecialchars($safeStatus, ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars(ucfirst($recordStatus !== '' ? $recordStatus : 'Unknown'), ENT_QUOTES, 'UTF-8'); ?></span></td>

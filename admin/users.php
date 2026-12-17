@@ -12,7 +12,7 @@ $user = new User();
 $currentUser = getCurrentUser();
 
 $pageTitle = 'Users';
-$pageDescription = 'Manage LUXESTAY platform users';
+$pageDescription = 'Manage HMS platform users';
 $additionalCSS = [
     '../assets/css/admin-dashboard.css',
     '../assets/css/admin-users.css',
@@ -49,7 +49,7 @@ include_once '../components/layout/admin-topbar.php';
         <div>
             <span class="dashboard-eyebrow"><i></i> ADMINISTRATION / ACCESS CONTROL</span>
             <h1 id="users-title">User management<span>.</span></h1>
-            <p>Manage account access and roles across your LUXESTAY platform.</p>
+            <p>Manage account access and roles across your HMS platform.</p>
         </div>
         <a href="user-create.php" class="users-create-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create new user <span aria-hidden="true">↗</span></a>
     </section>

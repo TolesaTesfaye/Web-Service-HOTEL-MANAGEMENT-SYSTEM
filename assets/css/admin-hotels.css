@@ -92,8 +92,22 @@
 .hotel-empty-icon svg { width: 22px; height: 22px; }
 .hotel-table-footer { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid rgba(148,163,184,.1); color: #6F8299; font-size: 6px; }
 
+/* Manager Assignment Column */
+.manager-assignment-cell { display: flex; align-items: center; gap: 6px; min-width: 200px; }
+.manager-dropdown { flex: 1; min-height: 32px; padding: 0 8px; border: 1px solid #2A3D55; border-radius: 5px; outline: 0; background: #101F33; color: #B8C6D6; color-scheme: dark; font-size: 7px; cursor: pointer; transition: border-color 160ms ease; }
+.manager-dropdown:focus { border-color: rgba(38,132,255,.65); box-shadow: 0 0 0 3px rgba(38,132,255,.09); }
+.manager-dropdown option { background: #0B172A; color: #E5EDF6; padding: 4px; }
+.assign-manager-btn { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid rgba(16,185,129,.2); border-radius: 5px; background: rgba(16,185,129,.08); color: #58D3A7; cursor: pointer; transition: all 160ms ease; flex: 0 0 auto; }
+.assign-manager-btn:hover:not(:disabled) { border-color: rgba(16,185,129,.5); background: rgba(16,185,129,.15); color: #81DFBB; }
+.assign-manager-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.assign-manager-btn svg { width: 16px; height: 16px; }
+.assign-manager-btn .spinner { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.current-manager { display: inline-block; color: #B8C6D6; font-size: 7px; }
+
 @media (max-width: 1100px) {
     .hotels-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 }
 @media (max-width: 700px) {
     .admin-hotels { padding-inline: 14px; }

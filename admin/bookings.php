@@ -13,7 +13,7 @@ $db = new Database();
 $conn = $db->getConnection();
 
 $pageTitle = 'Bookings';
-$pageDescription = 'Review reservation records across LUXESTAY';
+$pageDescription = 'Review reservation records across HMS';
 $additionalCSS = [
     '../assets/css/admin-dashboard.css',
     '../assets/css/admin-bookings.css',
@@ -64,7 +64,7 @@ include_once '../components/layout/admin-topbar.php';
         <div>
             <span class="dashboard-eyebrow"><i></i> ADMINISTRATION / RESERVATIONS</span>
             <h1 id="bookings-title">Bookings<span>.</span></h1>
-            <p>Review reservation activity and stay details across the LUXESTAY platform.</p>
+            <p>Review reservation activity and stay details across the HMS platform.</p>
         </div>
         <div class="bookings-heading-note"><span class="bookings-note-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span><strong><?php echo number_format($bookingStats['total']); ?> reservations</strong><small>all booking records</small></span></div>
     </section>

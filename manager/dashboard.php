@@ -8,24 +8,25 @@ require_once '../includes/functions.php';
 require_once '../classes/Database.php';
 requireRole('manager');
 
+$pageTitle = 'Dashboard';
+$pageDescription = 'Hotel operations overview';
+$customCSS = ['../assets/css/manager-dashboard.css'];
+
 $db = new Database();
 $conn = $db->getConnection();
 $currentUser = getCurrentUser();
 
-$pageTitle = 'Dashboard';
-$pageDescription = 'Manager dashboard overview';
-$customCSS = [
-    '../assets/css/admin-dashboard.css',
-    '../assets/css/manager-dashboard.css',
-];
+// Get all hotels assigned to this manager
+$managerHotels = getManagerHotels($currentUser['user_id']);
+$noHotels = empty($managerHotels);
 
-$stmt = $conn->prepare("SELECT h.*, u.full_name as manager_name
-                        FROM hotels h
-                        LEFT JOIN users u ON h.manager_id = u.user_id
-                        WHERE h.manager_id = ?
-                        LIMIT 1");
-$stmt->execute([$currentUser['user_id']]);
-$hotel = $stmt->fetch(PDO::FETCH_ASSOC);
+// Handle hotel selection from query parameter
+if (isset($_GET['hotel_id']) && is_numeric($_GET['hotel_id'])) {
+    setManagerCurrentHotel($currentUser['user_id'], (int) $_GET['hotel_id']);
+}
+
+// Get current hotel (selected or first assigned)
+$hotel = getManagerCurrentHotel($currentUser['user_id']);
 $noHotel = !$hotel;
 
 $stats = [];
@@ -203,6 +204,24 @@ include_once '../components/layout/manager-topbar.php';
             <div><span class="dashboard-eyebrow"><i></i> MANAGER / OPERATIONS</span><h1 id="manager-dashboard-heading">Welcome back, <?php echo htmlspecialchars($currentUser['full_name'] ?? 'Manager', ENT_QUOTES, 'UTF-8'); ?><span>.</span></h1><p>Your operations overview for <strong><?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></strong>.</p></div>
             <div class="manager-welcome-actions"><span class="manager-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><?php echo date('l, F j, Y'); ?></span><button type="button" class="manager-refresh" onclick="window.location.reload()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>Refresh</button></div>
         </section>
+
+        <?php if (count($managerHotels) > 1): ?>
+            <!-- Hotel Selector for Multiple Hotels -->
+            <section class="manager-hotel-selector" role="region" aria-label="Hotel selection">
+                <label for="hotel-selector">Switch hotel:</label>
+                <select id="hotel-selector" onchange="if(this.value) window.location.href = '?hotel_id=' + this.value">
+                    <?php foreach ($managerHotels as $h): ?>
+                        <option value="<?php echo (int) $h['hotel_id']; ?>" <?php echo ((int) $h['hotel_id'] === (int) $hotel['hotel_id']) ? 'selected' : ''; ?>>
+                            <?php echo htmlspecialchars($h['hotel_name'] . ' (' . $h['city'] . ')', ENT_QUOTES, 'UTF-8'); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="manager-hotel-selector-info">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6z"/></svg>
+                    <span><?php echo count($managerHotels); ?> properties assigned</span>
+                </div>
+            </section>
+        <?php endif; ?>
 
         <section class="manager-hotel-banner" aria-label="Managed property summary"><span class="manager-hotel-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7M8 10h.01M12 10h.01M16 10h.01"/></svg></span><span class="manager-hotel-copy"><small>MANAGED PROPERTY</small><strong><?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></strong><span><?php echo htmlspecialchars(implode(', ', array_filter([$hotel['city'] ?? '', $hotel['country'] ?? ''])), ENT_QUOTES, 'UTF-8'); ?></span></span><span class="hotel-listing-status listing-<?php echo htmlspecialchars(strtolower($hotel['status'] ?? 'unknown'), ENT_QUOTES, 'UTF-8'); ?>"><i></i><?php echo htmlspecialchars(ucfirst($hotel['status'] ?? 'Unknown'), ENT_QUOTES, 'UTF-8'); ?></span><a href="hotel-info.php" class="manager-hotel-link">Hotel information <span aria-hidden="true">↗</span></a></section>
 

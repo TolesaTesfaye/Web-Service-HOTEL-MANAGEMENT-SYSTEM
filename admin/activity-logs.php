@@ -13,7 +13,7 @@ $conn = $db->getConnection();
 $currentUser = getCurrentUser();
 
 $pageTitle = 'Activity Logs';
-$pageDescription = 'Review the LUXESTAY administrative audit trail';
+$pageDescription = 'Review the HMS administrative audit trail';
 $additionalCSS = [
     '../assets/css/admin-dashboard.css',
     '../assets/css/admin-activity-logs.css',
@@ -97,7 +97,7 @@ include_once '../components/layout/admin-topbar.php';
 
 <main class="main-content admin-dashboard admin-activity-logs" id="main-content">
     <section class="activity-page-heading" aria-labelledby="activity-title">
-        <div><span class="dashboard-eyebrow"><i></i> ADMINISTRATION / AUDIT TRAIL</span><h1 id="activity-title">Activity logs<span>.</span></h1><p>Review account and system events recorded across LUXESTAY.</p></div>
+        <div><span class="dashboard-eyebrow"><i></i> ADMINISTRATION / AUDIT TRAIL</span><h1 id="activity-title">Activity logs<span>.</span></h1><p>Review account and system events recorded across HMS.</p></div>
         <div class="activity-heading-note"><span class="activity-note-icon"><svg viewBox="0 0 24 24"><path d="M12 8v4l2.5 2M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></span><span><strong><?php echo number_format($totalLogs); ?> total events</strong><small>all recorded activity</small></span></div>
     </section>
 

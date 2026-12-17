@@ -138,8 +138,8 @@ $profileInitial = strtoupper(substr($currentUser['full_name'] ?: 'G', 0, 1));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080F1B">
-    <meta name="description" content="Manage your LUXESTAY profile and account preferences.">
-    <title>My Profile — LUXESTAY</title>
+    <meta name="description" content="Manage your HMS profile and account preferences.">
+    <title>My Profile — HMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -152,9 +152,9 @@ $profileInitial = strtoupper(substr($currentUser['full_name'] ?: 'G', 0, 1));
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="account-header">
         <nav class="account-nav page-width" aria-label="Main navigation">
-            <a class="brand" href="index.php" aria-label="LUXESTAY home">
+            <a class="brand" href="index.php" aria-label="HMS home">
                 <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span>
-                <span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span>
+                <span class="brand-copy"><strong>HMS</strong><small>HOTEL MANAGEMENT</small></span>
             </a>
             <button class="account-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="customer-account-nav"><span></span><span></span><span></span></button>
             <div class="account-nav-menu" id="customer-account-nav">
@@ -228,6 +228,6 @@ $profileInitial = strtoupper(substr($currentUser['full_name'] ?: 'G', 0, 1));
         </section>
     </main>
 
-    <footer class="account-footer"><div class="page-width"><a href="index.php">LUXESTAY</a><span>Thoughtful stays, beautifully found.</span><a href="#top">Back to top ↑</a></div></footer>
+    <footer class="account-footer"><div class="page-width"><a href="index.php">HMS</a><span>Thoughtful stays, beautifully found.</span><a href="#top">Back to top ↑</a></div></footer>
 </body>
 </html>

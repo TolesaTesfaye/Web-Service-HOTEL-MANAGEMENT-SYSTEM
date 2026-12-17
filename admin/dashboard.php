@@ -14,7 +14,7 @@ $currentUser = getCurrentUser();
 
 // Page configuration
 $pageTitle = 'Dashboard';
-$pageDescription = 'LUXESTAY admin dashboard overview';
+$pageDescription = 'HMS admin dashboard overview';
 $additionalCSS = ['../assets/css/admin-dashboard.css'];
 
 // Current operational statistics
@@ -139,7 +139,7 @@ $roomStatusColors = [
     'maintenance' => '#EF4444',
 ];
 
-// Include LUXESTAY layout components
+// Include HMS layout components
 include_once '../components/layout/admin-header.php';
 include_once '../components/layout/admin-sidebar.php';
 include_once '../components/layout/admin-topbar.php';

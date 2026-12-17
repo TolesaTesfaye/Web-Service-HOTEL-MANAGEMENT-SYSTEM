@@ -88,9 +88,9 @@ $bookingImageVariants = 6;
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="account-header">
         <nav class="account-nav page-width" aria-label="Main navigation">
-            <a class="brand" href="index.php" aria-label="LUXESTAY home">
+            <a class="brand" href="index.php" aria-label="HMS home">
                 <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span>
-                <span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span>
+                <span class="brand-copy"><strong>HMS</strong><small>HOTEL MANAGEMENT</small></span>
             </a>
             <button class="account-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="customer-account-nav"><span></span><span></span><span></span></button>
             <div class="account-nav-menu" id="customer-account-nav">

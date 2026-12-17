@@ -64,8 +64,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080F1B">
-    <meta name="description" content="Sign in to LUXESTAY to manage hotels, rooms and reservations.">
-    <title>Sign in — LUXESTAY</title>
+    <meta name="description" content="Sign in to HMS to manage hotels, rooms and reservations.">
+    <title>Sign in — HMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -75,15 +75,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <main class="auth-page">
-        <section class="auth-shell" aria-label="LUXESTAY sign in">
+        <section class="auth-shell" aria-label="HMS sign in">
             <aside class="brand-panel" aria-labelledby="brand-heading">
                 <div class="brand-image" aria-hidden="true"></div>
                 <div class="brand-overlay" aria-hidden="true"></div>
-                <a class="brand-lockup" href="../index.php" aria-label="LUXESTAY home">
+                <a class="brand-lockup" href="../index.php" aria-label="HMS home">
                     <span class="brand-mark" aria-hidden="true">
                         <svg viewBox="0 0 32 32" fill="none"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg>
                     </span>
-                    <span class="brand-name"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span>
+                    <span class="brand-name"><strong>HMS</strong><small>HOTEL MANAGEMENT</small></span>
                 </a>
 
                 <div class="brand-content">
@@ -105,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </li>
                     </ul>
                 </div>
-                <div class="brand-footer"><span>THOUGHTFULLY MADE FOR HOSPITALITY</span><span class="brand-footer-line"></span><span>EST. LUXESTAY</span></div>
+                <div class="brand-footer"><span>THOUGHTFULLY MADE FOR HOSPITALITY</span><span class="brand-footer-line"></span><span>EST. HMS</span></div>
             </aside>
 
             <section class="form-panel" aria-labelledby="login-heading">
@@ -115,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-2.8 7.5-7 10-4.2-2.5-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
                     </div>
                     <div class="login-heading">
-                        <span class="form-eyebrow">WELCOME TO LUXESTAY</span>
+                        <span class="form-eyebrow">WELCOME TO HMS</span>
                         <h2 id="login-heading">Welcome back<span>.</span></h2>
                         <p>Sign in to continue to your hotel management workspace.</p>
                     </div>
@@ -163,11 +163,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </button>
                     </form>
 
-                    <div class="register-prompt"><span>New to LUXESTAY?</span> <a href="register.php">Create an account <span aria-hidden="true">↗</span></a></div>
+                    <div class="register-prompt"><span>New to HMS?</span> <a href="register.php">Create an account <span aria-hidden="true">↗</span></a></div>
                     <div class="form-divider"><span></span><i>OR</i><span></span></div>
                     <a class="back-home-link" href="../index.php"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg> Back to homepage</a>
                 </div>
-                <div class="form-panel-footer"><span>© <?php echo date('Y'); ?> LUXESTAY</span><span>YOUR HOSPITALITY, IN GOOD HANDS</span></div>
+                <div class="form-panel-footer"><span>© <?php echo date('Y'); ?> HMS</span><span>YOUR HOSPITALITY, IN GOOD HANDS</span></div>
             </section>
         </section>
     </main>

@@ -798,7 +798,7 @@ $flash = getFlashMessage();
             </div>
 
             <!-- Submit Button -->
-            <button type="submit" class="submit-button" onclick="this.closest('form').submit()">
+            <button type="submit" class="submit-button">
                 Confirm Booking
             </button>
 

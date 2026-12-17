@@ -15,16 +15,23 @@ $currentUser = getCurrentUser();
 // Page configuration
 $pageTitle = 'Hotel Information';
 $pageDescription = 'View hotel details and information';
+$customCSS = ['../assets/css/manager-dashboard.css', '../assets/css/manager-hotel-info.css'];
 
-// Get manager's hotel with amenities
-$stmt = $conn->prepare("SELECT h.* FROM hotels h WHERE h.manager_id = ? LIMIT 1");
-$stmt->execute([$currentUser['user_id']]);
-$hotel = $stmt->fetch(PDO::FETCH_ASSOC);
+// Handle hotel selection from query parameter
+if (isset($_GET['hotel_id']) && is_numeric($_GET['hotel_id'])) {
+    setManagerCurrentHotel($currentUser['user_id'], (int) $_GET['hotel_id']);
+}
+
+// Get current hotel (selected or first assigned)
+$hotel = getManagerCurrentHotel($currentUser['user_id']);
 
 if (!$hotel) {
     header('Location: dashboard.php');
     exit();
 }
+
+// Get all hotels assigned to this manager
+$managerHotels = getManagerHotels($currentUser['user_id']);
 
 // Get hotel amenities
 $stmt = $conn->prepare("SELECT a.* FROM amenities a
@@ -85,7 +92,7 @@ include_once '../components/layout/manager-topbar.php';
                         <span><?php echo htmlspecialchars($hotel['city']); ?>, <?php echo htmlspecialchars($hotel['country']); ?></span>
                     </div>
                     <div style="color: var(--gold-accent); font-size: 1.25rem;">
-                        <?php echo str_repeat('⭐', $hotel['star_rating']); ?>
+                        <?php echo str_repeat('⭐', $hotel['star_rating'] ?? 0); ?>
                     </div>
                     <?php if ($hotel['status'] === 'active'): ?>
                         <span class="badge" style="background: var(--success-light); color: var(--success-dark); padding: 6px 12px;">Active</span>
@@ -128,7 +135,7 @@ include_once '../components/layout/manager-topbar.php';
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
                         </svg>
-                        <?php echo htmlspecialchars($hotel['phone']); ?>
+                        <?php echo htmlspecialchars($hotel['phone'] ?? 'Not provided'); ?>
                     </div>
                 </div>
                 
@@ -139,7 +146,7 @@ include_once '../components/layout/manager-topbar.php';
                             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                             <polyline points="22,6 12,13 2,6"></polyline>
                         </svg>
-                        <?php echo htmlspecialchars($hotel['email']); ?>
+                        <?php echo htmlspecialchars($hotel['email'] ?? 'Not provided'); ?>
                     </div>
                 </div>
             </div>
@@ -163,7 +170,7 @@ include_once '../components/layout/manager-topbar.php';
                 <div>
                     <label style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: var(--space-1); display: block;">Full Address</label>
                     <div style="font-weight: 500; color: var(--text-primary);">
-                        <?php echo htmlspecialchars($hotel['address']); ?>
+                        <?php echo htmlspecialchars($hotel['address'] ?? 'Not provided'); ?>
                     </div>
                 </div>
                 
@@ -190,7 +197,7 @@ include_once '../components/layout/manager-topbar.php';
     <div class="card" style="margin-bottom: var(--space-6);">
         <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: var(--space-4);">Hotel Description</h3>
         <div style="line-height: 1.8; color: var(--text-secondary);">
-            <?php echo nl2br(htmlspecialchars($hotel['description'])); ?>
+            <?php echo nl2br(htmlspecialchars($hotel['description'] ?? 'No description available')); ?>
         </div>
     </div>
 

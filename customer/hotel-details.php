@@ -108,7 +108,7 @@ $hotelContactEmail = $hotel['email'] ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080F1B">
     <meta name="description" content="Explore <?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?> in <?php echo htmlspecialchars($hotel['city'] ?? '', ENT_QUOTES, 'UTF-8'); ?>. Review facilities, room details and current rates with LUXESTAY.">
-    <title><?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?> — LUXESTAY</title>
+    <title><?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?> — HMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com">
@@ -123,9 +123,9 @@ $hotelContactEmail = $hotel['email'] ?? '';
     <a class="skip-link" href="#hotel-content">Skip to hotel details</a>
     <header class="hotel-header">
         <nav class="hotel-nav page-width" aria-label="Main navigation">
-            <a class="brand" href="index.php" aria-label="LUXESTAY home">
+            <a class="brand" href="index.php" aria-label="HMS home">
                 <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span>
-                <span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span>
+                <span class="brand-copy"><strong>HMS</strong><small>HOTEL MANAGEMENT</small></span>
             </a>
             <button class="hotel-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="hotel-navigation"><span></span><span></span><span></span></button>
             <div class="hotel-nav-menu" id="hotel-navigation">
@@ -153,7 +153,7 @@ $hotelContactEmail = $hotel['email'] ?? '';
             <div class="page-width property-hero-inner">
                 <nav class="property-breadcrumbs" aria-label="Breadcrumb"><a href="index.php">Stays</a><span aria-hidden="true">/</span><a href="search.php?city=<?php echo rawurlencode($hotel['city'] ?? ''); ?>"><?php echo htmlspecialchars($hotel['city'] ?? 'Destination', ENT_QUOTES, 'UTF-8'); ?></a><span aria-hidden="true">/</span><span><?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></span></nav>
                 <div class="property-title-block">
-                    <span class="property-eyebrow"><i></i> LUXESTAY COLLECTION</span>
+                    <span class="property-eyebrow"><i></i> HMS COLLECTION</span>
                     <h1 id="hotel-title"><?php echo htmlspecialchars($hotel['hotel_name'], ENT_QUOTES, 'UTF-8'); ?></h1>
                     <p class="property-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 7-8 12-8 12S4 17 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><?php echo htmlspecialchars(implode(', ', array_filter([$hotel['address'] ?? '', $hotel['city'] ?? '', $hotel['country'] ?? ''])), ENT_QUOTES, 'UTF-8'); ?></p>
                     <div class="property-rating-row"><span class="property-stars" aria-label="<?php echo $hotelRating; ?> out of 5 stars"><?php echo $hotelRating > 0 ? str_repeat('★', $hotelRating) : 'Not rated'; ?></span><?php if ($hotelRating > 0): ?><span class="rating-score"><?php echo number_format($hotelRating, 1); ?> <small>/ 5</small></span><?php endif; ?><span class="property-divider"></span><span class="property-room-count"><?php echo number_format(count($rooms)); ?> rooms currently listed as available</span></div>
@@ -262,6 +262,6 @@ $hotelContactEmail = $hotel['email'] ?? '';
         </div>
     </main>
 
-    <footer class="account-footer"><div class="page-width"><a href="index.php">LUXESTAY</a><span>Thoughtful stays, beautifully found.</span><a href="#hotel-content">Back to hotel details</a></div></footer>
+    <footer class="account-footer"><div class="page-width"><a href="index.php">HMS</a><span>Thoughtful stays, beautifully found.</span><a href="#hotel-content">Back to hotel details</a></div></footer>
 </body>
 </html>

@@ -17,7 +17,7 @@ $currentPage = basename($_SERVER['PHP_SELF'], '.php');
         <div class="sidebar-brand-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7"/></svg>
         </div>
-        <div class="sidebar-brand-text">LUXESTAY</div>
+        <div class="sidebar-brand-text">HMS</div>
         <button class="sidebar-toggle-btn" type="button" aria-label="Toggle sidebar">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="3" y1="12" x2="21" y2="12"></line>

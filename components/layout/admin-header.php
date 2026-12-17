@@ -5,7 +5,7 @@
  */
 
 $pageTitle = $pageTitle ?? 'Dashboard';
-$pageDescription = $pageDescription ?? 'LUXESTAY Premium Hotel Management System';
+$pageDescription = $pageDescription ?? 'HMS Premium Hotel Management System';
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme-default="dark">
@@ -14,9 +14,9 @@ $pageDescription = $pageDescription ?? 'LUXESTAY Premium Hotel Management System
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="description" content="<?php echo htmlspecialchars($pageDescription); ?>">
-    <title><?php echo htmlspecialchars($pageTitle); ?> - LUXESTAY Admin</title>
+    <title><?php echo htmlspecialchars($pageTitle); ?> - HMS Admin</title>
     
-    <!-- LUXESTAY Design System -->
+    <!-- HMS Design System -->
     <link rel="stylesheet" href="../assets/css/luxestay.css">
     
     <!-- Favicon -->

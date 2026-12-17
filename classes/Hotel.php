@@ -171,30 +171,31 @@ class Hotel {
      * @return bool True on success
      */
     public function update() {
+        // Always update all set properties
         $query = "UPDATE " . $this->table_name . "
-                  SET hotel_name = :hotel_name,
-                      description = :description,
-                      address = :address,
-                      city = :city,
-                      country = :country,
-                      phone = :phone,
-                      email = :email,
-                      star_rating = :star_rating,
+                  SET hotel_name = COALESCE(:hotel_name, hotel_name),
+                      description = COALESCE(:description, description),
+                      address = COALESCE(:address, address),
+                      city = COALESCE(:city, city),
+                      country = COALESCE(:country, country),
+                      phone = COALESCE(:phone, phone),
+                      email = COALESCE(:email, email),
+                      star_rating = COALESCE(:star_rating, star_rating),
                       manager_id = :manager_id
                   WHERE hotel_id = :hotel_id";
         
         $stmt = $this->conn->prepare($query);
         
-        $stmt->bindParam(':hotel_name', $this->hotel_name);
-        $stmt->bindParam(':description', $this->description);
-        $stmt->bindParam(':address', $this->address);
-        $stmt->bindParam(':city', $this->city);
-        $stmt->bindParam(':country', $this->country);
-        $stmt->bindParam(':phone', $this->phone);
-        $stmt->bindParam(':email', $this->email);
-        $stmt->bindParam(':star_rating', $this->star_rating);
-        $stmt->bindParam(':manager_id', $this->manager_id);
-        $stmt->bindParam(':hotel_id', $this->hotel_id);
+        $stmt->bindValue(':hotel_name', $this->hotel_name ?? null);
+        $stmt->bindValue(':description', $this->description ?? null);
+        $stmt->bindValue(':address', $this->address ?? null);
+        $stmt->bindValue(':city', $this->city ?? null);
+        $stmt->bindValue(':country', $this->country ?? null);
+        $stmt->bindValue(':phone', $this->phone ?? null);
+        $stmt->bindValue(':email', $this->email ?? null);
+        $stmt->bindValue(':star_rating', $this->star_rating ?? null);
+        $stmt->bindValue(':manager_id', $this->manager_id ?? null);
+        $stmt->bindValue(':hotel_id', $this->hotel_id);
         
         return $stmt->execute();
     }

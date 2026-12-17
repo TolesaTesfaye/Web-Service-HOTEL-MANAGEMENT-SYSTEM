@@ -124,7 +124,7 @@ body.hotel-menu-open { overflow: hidden; }
 .room-rate { display: grid; text-align: right; }
 .room-rate strong { color: #E9EFF6; font-size: 8px; font-weight: 600; white-space: nowrap; }
 .room-rate small { color: #71849B; font-size: 6px; }
-.room-book-link { display: inline-flex; min-height: 29px; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: 1px solid rgba(38,132,255,.35); border-radius: 6px; background: rgba(38,132,255,.12); color: #A9CEFA; font-size: 6px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 180ms ease,border-color 180ms ease,color 180ms ease; }
+.room-book-link { display: inline-flex; min-height: 29px; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: 1px solid rgba(38,132,255,.5); border-radius: 6px; background: rgba(38,132,255,.2); color: #2684FF; font-size: 6px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 180ms ease,border-color 180ms ease,color 180ms ease; }
 .room-book-link:hover { border-color: #2684FF; background: #2684FF; color: white; }
 .room-book-link-muted { border-color: rgba(148,163,184,.18); background: transparent; color: #A5B2C1; }
 .room-book-link-muted:hover { border-color: rgba(148,163,184,.32); background: rgba(255,255,255,.04); color: #E8EEF5; }

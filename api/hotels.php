@@ -19,6 +19,10 @@ require_once '../config/cors.php';
 // Include required classes
 require_once '../classes/Hotel.php';
 require_once '../classes/ApiResponse.php';
+require_once '../includes/functions.php';
+
+// Initialize session
+initSession();
 
 // Get HTTP method
 $method = $_SERVER['REQUEST_METHOD'];
@@ -147,22 +151,62 @@ function handlePut($hotel) {
     
     if (!$data || empty($data['hotel_id'])) {
         ApiResponse::error("Hotel ID is required", null, 400);
+        return;
     }
     
-    // Set hotel properties
+    // Store original hotel data for activity logging
+    $originalHotel = $hotel->getById($data['hotel_id']);
+    $originalManagerId = $originalHotel['manager_id'] ?? null;
+    
+    // Set hotel properties - only update if provided
     $hotel->hotel_id = $data['hotel_id'];
-    $hotel->hotel_name = $data['hotel_name'];
-    $hotel->description = $data['description'];
-    $hotel->address = $data['address'];
-    $hotel->city = $data['city'];
-    $hotel->country = $data['country'];
-    $hotel->phone = $data['phone'];
-    $hotel->email = $data['email'];
-    $hotel->star_rating = $data['star_rating'];
-    $hotel->manager_id = $data['manager_id'];
+    
+    if (isset($data['hotel_name'])) {
+        $hotel->hotel_name = $data['hotel_name'];
+    }
+    if (isset($data['description'])) {
+        $hotel->description = $data['description'];
+    }
+    if (isset($data['address'])) {
+        $hotel->address = $data['address'];
+    }
+    if (isset($data['city'])) {
+        $hotel->city = $data['city'];
+    }
+    if (isset($data['country'])) {
+        $hotel->country = $data['country'];
+    }
+    if (isset($data['phone'])) {
+        $hotel->phone = $data['phone'];
+    }
+    if (isset($data['email'])) {
+        $hotel->email = $data['email'];
+    }
+    if (isset($data['star_rating'])) {
+        $hotel->star_rating = $data['star_rating'];
+    }
+    
+    // Handle manager_id specifically - allow empty string or integer
+    if (array_key_exists('manager_id', $data)) {
+        $hotel->manager_id = empty($data['manager_id']) ? null : $data['manager_id'];
+    }
     
     // Update hotel
     if ($hotel->update()) {
+        // Log manager assignment changes
+        if (array_key_exists('manager_id', $data)) {
+            $newManagerId = empty($data['manager_id']) ? null : $data['manager_id'];
+            if ($originalManagerId !== $newManagerId) {
+                $newManagerName = $newManagerId ? "Manager ID {$newManagerId}" : "Unassigned";
+                $oldManagerName = $originalManagerId ? "Manager ID {$originalManagerId}" : "Unassigned";
+                logActivity(
+                    $_SESSION['user_id'] ?? null,
+                    'HOTEL_MANAGER_ASSIGN',
+                    "Hotel '{$originalHotel['hotel_name']}' manager changed from $oldManagerName to $newManagerName"
+                );
+            }
+        }
+        
         $updatedHotel = $hotel->getById($data['hotel_id']);
         ApiResponse::success($updatedHotel, "Hotel updated successfully");
     } else {

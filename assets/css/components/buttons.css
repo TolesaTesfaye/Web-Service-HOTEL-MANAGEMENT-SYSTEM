@@ -107,6 +107,18 @@
     border-color: var(--primary-navy);
 }
 
+/* Dark mode support for secondary buttons */
+body.dark-theme .btn-secondary {
+    background-color: rgba(38, 132, 255, 0.15);
+    color: #2684FF;
+    border-color: rgba(38, 132, 255, 0.4);
+}
+
+body.dark-theme .btn-secondary:hover {
+    background-color: rgba(38, 132, 255, 0.25);
+    border-color: rgba(38, 132, 255, 0.7);
+}
+
 /* Success Button */
 .btn-success {
     background-color: var(--success);

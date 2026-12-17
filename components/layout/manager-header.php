@@ -9,8 +9,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="<?php echo $pageDescription ?? 'LUXESTAY Hotel Management System'; ?>">
-    <title><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) . ' - LUXESTAY Manager' : 'LUXESTAY Manager Portal'; ?></title>
+    <meta name="description" content="<?php echo $pageDescription ?? 'HMS Hotel Management System'; ?>">
+    <title><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) . ' - HMS Manager' : 'HMS Manager Portal'; ?></title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">

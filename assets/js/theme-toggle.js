@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const storageKey = 'luxestay-theme';
+    const storageKey = 'hms-theme';
     let theme = 'dark';
     try {
         const savedTheme = window.localStorage.getItem(storageKey);
