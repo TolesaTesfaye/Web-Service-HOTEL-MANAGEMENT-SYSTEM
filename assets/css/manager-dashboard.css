@@ -14,36 +14,6 @@ body.sidebar-collapsed .main-content.manager-dashboard { margin-left: var(--side
 .manager-date svg, .manager-refresh svg { width: 13px; height: 13px; color: var(--color-primary); }
 .manager-refresh { cursor: pointer; transition: background 180ms ease,border-color 180ms ease,color 180ms ease; }
 .manager-refresh:hover { border-color: rgba(38,132,255,.5); background: rgba(38,132,255,.1); color: var(--text-primary); }
-.manager-hotel-banner { display: flex; min-width: 0; align-items: center; gap: 11px; margin-bottom: 11px; padding: 11px 13px; border: 1px solid rgba(201,164,92,.2); border-radius: 9px; background: linear-gradient(100deg,rgba(201,164,92,.07),var(--bg-white) 45%,rgba(16,31,51,.76)); }
-.manager-hotel-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(201,164,92,.24); border-radius: 9px; background: rgba(201,164,92,.09); color: #D7B978; }
-.manager-hotel-icon svg { width: 18px; height: 18px; }
-.manager-hotel-copy { display: grid; min-width: 0; gap: 2px; }
-.manager-hotel-copy small { color: #8B8064; font-size: 5px; font-weight: 700; letter-spacing: .13em; }
-.manager-hotel-copy strong { overflow: hidden; color: var(--text-primary); font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.manager-hotel-copy > span { overflow: hidden; color: var(--text-secondary); font-size: 6px; text-overflow: ellipsis; white-space: nowrap; }
-.hotel-listing-status { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 5px 7px; border: 1px solid rgba(16,185,129,.2); border-radius: 99px; background: rgba(16,185,129,.06); color: #59D1A5; font-size: 6px; font-weight: 600; }
-.hotel-listing-status i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.hotel-listing-status.listing-inactive { border-color: rgba(239,68,68,.22); background: rgba(239,68,68,.06); color: #F29191; }
-.manager-hotel-link { display: inline-flex; align-items: center; gap: 5px; margin-left: 7px; padding: 6px 8px; border: 1px solid rgba(148,163,184,.16); border-radius: 6px; color: var(--text-secondary); font-size: 6px; text-decoration: none; white-space: nowrap; }
-.manager-hotel-link:hover { border-color: rgba(38,132,255,.4); color: var(--text-primary); }
-.manager-kpi-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; margin-bottom: 11px; }
-.manager-kpi { --manager-accent:#2684FF; --manager-glow:rgba(38,132,255,.13); position: relative; min-width: 0; overflow: hidden; padding: 11px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-white); box-shadow: 0 7px 20px rgba(0,0,0,.12); transition: transform 180ms ease,border-color 180ms ease,box-shadow 180ms ease; }
-.manager-kpi::after { position: absolute; top: -30px; right: -25px; width: 75px; height: 75px; border-radius: 50%; background: var(--manager-glow); content: ''; filter: blur(18px); pointer-events: none; }
-.manager-kpi:hover { border-color: color-mix(in srgb,var(--manager-accent) 43%,var(--border-color)); box-shadow: 0 11px 24px rgba(0,0,0,.2); transform: translateY(-2px); }
-.manager-kpi.kpi-blue { --manager-accent:#2684FF; --manager-glow:rgba(38,132,255,.14); }
-.manager-kpi.kpi-green { --manager-accent:#10B981; --manager-glow:rgba(16,185,129,.13); }
-.manager-kpi.kpi-violet { --manager-accent:#A879FF; --manager-glow:rgba(168,121,255,.13); }
-.manager-kpi.kpi-amber { --manager-accent:#F2AE37; --manager-glow:rgba(245,158,11,.13); }
-.manager-kpi.kpi-cyan { --manager-accent:#27C4D8; --manager-glow:rgba(39,196,216,.12); }
-.manager-kpi.kpi-gold { --manager-accent:#C9A45C; --manager-glow:rgba(201,164,92,.13); }
-.manager-kpi-icon { position: relative; z-index: 1; display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid color-mix(in srgb,var(--manager-accent) 25%,transparent); border-radius: 8px; background: var(--manager-glow); color: var(--manager-accent); }
-.manager-kpi-icon svg { width: 15px; height: 15px; }
-.manager-kpi-tag { position: absolute; top: 16px; right: 10px; color: var(--text-secondary); font-size: 5px; font-weight: 700; letter-spacing: .1em; }
-.manager-kpi > strong { position: relative; z-index: 1; display: block; overflow: hidden; margin-top: 10px; color: var(--text-primary); font-size: clamp(18px,1.8vw,24px); font-weight: 600; letter-spacing: -.045em; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
-.manager-kpi > strong.manager-kpi-currency { font-size: clamp(13px,1.3vw,17px); letter-spacing: -.025em; }
-.manager-kpi-label { position: relative; z-index: 1; display: block; margin-top: 5px; color: var(--text-secondary); font-size: 8px; font-weight: 600; }
-.manager-kpi > small { position: relative; z-index: 1; display: block; overflow: hidden; margin-top: 7px; color: var(--text-secondary); font-size: 6px; text-overflow: ellipsis; white-space: nowrap; }
-
 .manager-analytics-grid { display: grid; grid-template-columns: minmax(0,1.42fr) minmax(220px,.9fr) minmax(220px,.94fr); gap: 10px; margin-bottom: 10px; }
 .manager-panel { min-width: 0; padding: 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-white); box-shadow: 0 9px 24px rgba(0,0,0,.13); }
 .manager-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -182,7 +152,6 @@ body.sidebar-collapsed .main-content.manager-dashboard { margin-left: var(--side
 .manager-visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
 
 @media (max-width: 1320px) {
-    .manager-kpi-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
     .manager-analytics-grid { grid-template-columns: minmax(0,1.4fr) minmax(230px,.9fr); }
     .manager-operations-panel { grid-column: 1/-1; min-height: 0; }
     .manager-operations-panel .manager-operation-row { display: inline-flex; width: calc(33.333% - 8px); border-right: 1px solid rgba(148,163,184,.1); border-bottom: 0; padding-inline: 8px; }
@@ -202,16 +171,10 @@ body.sidebar-collapsed .main-content.manager-dashboard { margin-left: var(--side
     .main-content.manager-dashboard { padding: 18px 14px 28px; }
     .manager-welcome { align-items: flex-start; flex-direction: column; gap: 12px; }
     .manager-welcome-actions { width: 100%; justify-content: space-between; }
-    .manager-kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
-    .manager-kpi { padding: 9px; }
-    .manager-kpi > strong { font-size: 18px; }
-    .manager-kpi > strong.manager-kpi-currency { font-size: 13px; }
     .manager-analytics-grid { grid-template-columns: 1fr; }
     .manager-revenue-panel, .manager-operations-panel { grid-column: auto; }
     .manager-status-content { justify-content: flex-start; gap: 20px; }
     .manager-operations-panel .manager-operation-row { display: flex; width: 100%; border-right: 0; border-bottom: 1px solid rgba(148,163,184,.09); }
-    .manager-hotel-banner { flex-wrap: wrap; }
-    .manager-hotel-link { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
     .manager-dashboard *, .manager-dashboard *::before, .manager-dashboard *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }

@@ -11,7 +11,6 @@ body.sidebar-collapsed .main-content.manager-hotel-info { margin-left: var(--sid
 .manager-page-title span { color: #82B8F4; }
 .manager-page-desc { margin: 0; color: var(--text-secondary); font-size: 9px; }
 
-.manager-hotel-banner { display: flex; min-width: 0; align-items: center; gap: 16px; margin-bottom: 20px; padding: 16px; border: 1px solid rgba(201,164,92,.2); border-radius: 10px; background: linear-gradient(100deg, rgba(201,164,92,.08), var(--bg-white) 45%, rgba(16,31,51,.76)); }
 .manager-hotel-avatar { display: grid; width: 54px; height: 54px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(201,164,92,.24); border-radius: 10px; background: rgba(201,164,92,.1); color: #D7B978; font-size: 28px; }
 .manager-hotel-info { display: grid; min-width: 0; gap: 3px; flex: 1; }
 .manager-hotel-info-name { color: var(--text-primary); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -56,7 +55,6 @@ body.sidebar-collapsed .main-content.manager-hotel-info { margin-left: var(--sid
 @media (max-width: 768px) {
     .main-content.manager-hotel-info { padding: 18px 14px 28px; }
     .manager-page-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
-    .manager-hotel-banner { flex-wrap: wrap; }
     .manager-amenities-list { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
 }
 

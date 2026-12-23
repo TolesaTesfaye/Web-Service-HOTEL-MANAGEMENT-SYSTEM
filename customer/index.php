@@ -92,14 +92,16 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
                     <?php if ($isLoggedIn && is_array($currentUser)): ?>
                         <?php if (($currentUser['role'] ?? '') === 'customer'): ?>
                             <a href="bookings.php" class="nav-link">My bookings</a>
-                            <a href="profile.php" class="nav-link">Profile</a>
-                            <a href="../api/index.php" class="nav-link" target="_blank" rel="noopener">API Documentation</a>
-                            <a href="../index.php#integration" class="nav-link">REST API</a>
-                            <a href="../testing/api-tester.html" class="nav-link" target="_blank" rel="noopener">API Testing</a>
+                            <div class="nav-account">
+                                <a href="profile.php" class="nav-avatar" aria-label="Open profile">
+                                    <span aria-hidden="true"><?php echo htmlspecialchars(strtoupper(substr($currentUser['full_name'] ?? $currentUser['username'] ?? 'U', 0, 1)), ENT_QUOTES, 'UTF-8'); ?></span>
+                                </a>
+                                <a href="../auth/logout.php" class="nav-logout" aria-label="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Log out</span></a>
+                            </div>
                         <?php elseif ($dashboardUrl !== null): ?>
                             <a href="<?php echo htmlspecialchars($dashboardUrl, ENT_QUOTES, 'UTF-8'); ?>" class="nav-link">Dashboard</a>
+                            <a href="../auth/logout.php" class="nav-login">Log out</a>
                         <?php endif; ?>
-                        <a href="../auth/logout.php" class="nav-login">Log out</a>
                     <?php else: ?>
                         <a href="../auth/login.php" class="nav-login">Sign in</a>
                         <a href="../auth/register.php" class="button button-primary nav-register">Create account <span aria-hidden="true">↗</span></a>
@@ -214,7 +216,7 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
     <footer class="site-footer">
         <div class="page-width footer-main">
-            <div class="footer-brand-column"><a href="index.php" class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span><span class="brand-copy"><strong>LUXESTAY</strong><small>HOTEL MANAGEMENT</small></span></a><p>Your gateway to remarkable stays and thoughtful hospitality.</p></div>
+            <div class="footer-brand-column"><a href="index.php" class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg></span><span class="brand-copy"><strong>HMS</strong><small>HOTEL MANAGEMENT</small></span></a><p>Your gateway to remarkable stays and thoughtful hospitality.</p></div>
             <div class="footer-links"><a href="#search">Find a stay</a><a href="#featured">Featured hotels</a><?php if ($isLoggedIn && ($currentUser['role'] ?? '') === 'customer'): ?><a href="bookings.php">My bookings</a><?php else: ?><a href="../auth/login.php">Sign in</a><?php endif; ?></div>
         </div>
         <div class="page-width footer-bottom"><span>© <?php echo date('Y'); ?> HMS. All rights reserved.</span><a href="#top">Back to top ↑</a></div>
