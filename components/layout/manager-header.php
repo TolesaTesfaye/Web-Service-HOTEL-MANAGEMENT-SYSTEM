@@ -1,47 +1,35 @@
 <?php
 /**
  * LUXESTAY Manager Header Component
- * HTML head with design system imports
+ * HTML head with shared design system imports
  */
+
+$pageTitle = $pageTitle ?? 'Dashboard';
+$pageDescription = $pageDescription ?? 'HMS Hotel Management System';
+$additionalCSS = array_merge($additionalCSS ?? [], $customCSS ?? []);
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme-default="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="<?php echo $pageDescription ?? 'HMS Hotel Management System'; ?>">
-    <title><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) . ' - HMS Manager' : 'HMS Manager Portal'; ?></title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="<?php echo htmlspecialchars($pageDescription); ?>">
+    <title><?php echo htmlspecialchars($pageTitle); ?> - HMS Manager</title>
+    
+    <!-- HMS Design System -->
+    <link rel="stylesheet" href="../assets/css/luxestay.css">
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
     
-    <!-- Design System CSS -->
-    <link rel="stylesheet" href="../assets/css/design-system/reset.css">
-    <link rel="stylesheet" href="../assets/css/design-system/tokens.css">
-    <link rel="stylesheet" href="../assets/css/design-system/utilities.css">
-    
-    <!-- Layout CSS -->
-    <link rel="stylesheet" href="../assets/css/layouts/sidebar.css">
-    <link rel="stylesheet" href="../assets/css/layouts/topbar.css">
-    <link rel="stylesheet" href="../assets/css/layouts/dashboard.css">
-    
-    <!-- Component CSS -->
-    <link rel="stylesheet" href="../assets/css/components/buttons.css">
-    <link rel="stylesheet" href="../assets/css/components/cards.css">
-    <link rel="stylesheet" href="../assets/css/components/forms.css">
-    <link rel="stylesheet" href="../assets/css/components/tables.css">
-    <link rel="stylesheet" href="../assets/css/components/modals.css">
-    <link rel="stylesheet" href="../assets/css/components/badges.css">
-    <link rel="stylesheet" href="../assets/css/components/alerts.css">
-    <link rel="stylesheet" href="../assets/css/components/dropdowns.css">
-    
-    <!-- Page-specific CSS -->
-    <?php if (isset($customCSS)): ?>
-        <?php foreach ($customCSS as $css): ?>
+    <!-- Additional page-specific CSS -->
+    <?php if (!empty($additionalCSS)): ?>
+        <?php foreach ($additionalCSS as $css): ?>
             <link rel="stylesheet" href="<?php echo $css; ?>">
         <?php endforeach; ?>
     <?php endif; ?>
     <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
-<body class="app-layout">
-    <div class="app-container">
+<body>
+    <a href="#main-content" class="skip-to-content">Skip to main content</a>

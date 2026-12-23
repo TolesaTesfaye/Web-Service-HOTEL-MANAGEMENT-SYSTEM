@@ -92,6 +92,9 @@ $hotelPhoneLink = !empty($booking['hotel_phone']) ? preg_replace('/[^0-9+]/', ''
                 <a class="account-nav-link" href="index.php">Discover stays</a>
                 <a class="account-nav-link is-active" href="bookings.php" aria-current="page">My bookings</a>
                 <a class="account-nav-link" href="profile.php">Profile</a>
+                <a class="account-nav-link" href="../api/index.php" target="_blank" rel="noopener">API Documentation</a>
+                <a class="account-nav-link" href="../index.php#integration">REST API</a>
+                <a class="account-nav-link" href="../testing/api-tester.html" target="_blank" rel="noopener">API Testing</a>
                 <a class="account-nav-logout" href="../auth/logout.php">Log out <span aria-hidden="true">↗</span></a>
             </div>
         </nav>

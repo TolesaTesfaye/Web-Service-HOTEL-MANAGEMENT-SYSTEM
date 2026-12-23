@@ -93,6 +93,9 @@ $totalAvailableRooms = (int) $stmt->fetch(PDO::FETCH_ASSOC)['count'];
                         <?php if (($currentUser['role'] ?? '') === 'customer'): ?>
                             <a href="bookings.php" class="nav-link">My bookings</a>
                             <a href="profile.php" class="nav-link">Profile</a>
+                            <a href="../api/index.php" class="nav-link" target="_blank" rel="noopener">API Documentation</a>
+                            <a href="../index.php#integration" class="nav-link">REST API</a>
+                            <a href="../testing/api-tester.html" class="nav-link" target="_blank" rel="noopener">API Testing</a>
                         <?php elseif ($dashboardUrl !== null): ?>
                             <a href="<?php echo htmlspecialchars($dashboardUrl, ENT_QUOTES, 'UTF-8'); ?>" class="nav-link">Dashboard</a>
                         <?php endif; ?>

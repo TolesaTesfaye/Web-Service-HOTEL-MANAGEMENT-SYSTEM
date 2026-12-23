@@ -1,38 +1,44 @@
 <?php
 require_once '../includes/functions.php';
+require_once '../classes/Database.php';
 requireRole('manager');
+
+$db = new Database();
+$conn = $db->getConnection();
+$currentUser = getCurrentUser();
+
+$hotel = getManagerCurrentHotel($currentUser['user_id']);
+
+if (!$hotel) {
+    header('Location: dashboard.php');
+    exit();
+}
+
+$pageTitle = 'Add Room';
+$pageDescription = 'Create a new room for your hotel';
+$customCSS = ['../assets/css/manager-dashboard.css'];
+
+include_once '../components/layout/manager-header.php';
+include_once '../components/layout/manager-sidebar.php';
+include_once '../components/layout/manager-topbar.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add New Room - Manager Panel</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
-        .header { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 20px 0; }
-        .header-content { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
-        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
-        .card { background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); text-align: center; }
-        h1 { font-size: 2em; margin-bottom: 20px; }
-        p { color: #666; line-height: 1.6; }
-        .btn { padding: 12px 30px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; text-decoration: none; border-radius: 8px; display: inline-block; margin-top: 20px; font-weight: 600; }
-    </style>
-    <script src="../assets/js/theme-toggle.js" defer></script>
-</head>
-<body>
-    <div class="header">
-        <div class="header-content">
-            <h1>➕ Add New Room</h1>
+
+<main class="main-content manager-dashboard" id="main-content">
+    <div class="page-header">
+        <div class="page-header-left">
+            <h1 class="page-title">Add Room</h1>
+            <p class="page-subtitle">Create a new room for <?php echo htmlspecialchars($hotel['hotel_name']); ?></p>
         </div>
     </div>
-    <div class="container">
-        <div class="card">
-            <h1>Coming Soon</h1>
-            <p>Room creation interface will be added in a future update. Rooms are currently managed through the database.</p>
-            <a href="rooms.php" class="btn">← Back to Rooms</a>
-        </div>
-    </div>
-</body>
-</html>
+
+    <section class="content-card" style="max-width: 760px; text-align: center; padding: var(--space-10);">
+        <div style="font-size: 3rem; margin-bottom: var(--space-4);">🛏️</div>
+        <h2 style="margin-bottom: var(--space-3); color: var(--text-primary);">Room creation coming soon</h2>
+        <p style="color: var(--text-secondary); margin-bottom: var(--space-6);">
+            Room creation will be available in a future update. Rooms are currently managed through the database.
+        </p>
+        <a href="rooms.php" class="btn btn-primary">Back to Rooms</a>
+    </section>
+</main>
+
+<?php include_once '../components/layout/manager-footer.php'; ?>

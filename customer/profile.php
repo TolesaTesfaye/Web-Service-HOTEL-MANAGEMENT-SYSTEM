@@ -161,6 +161,9 @@ $profileInitial = strtoupper(substr($currentUser['full_name'] ?: 'G', 0, 1));
                 <a class="account-nav-link" href="index.php">Discover stays</a>
                 <a class="account-nav-link" href="bookings.php">My bookings</a>
                 <a class="account-nav-link is-active" href="profile.php" aria-current="page">Profile</a>
+                <a class="account-nav-link" href="../api/index.php" target="_blank" rel="noopener">API Documentation</a>
+                <a class="account-nav-link" href="../index.php#integration">REST API</a>
+                <a class="account-nav-link" href="../testing/api-tester.html" target="_blank" rel="noopener">API Testing</a>
                 <a class="account-nav-logout" href="../auth/logout.php">Log out <span aria-hidden="true">↗</span></a>
             </div>
         </nav>

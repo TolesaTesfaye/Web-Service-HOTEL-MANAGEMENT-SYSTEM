@@ -11,15 +11,6 @@ body.sidebar-collapsed .main-content.manager-bookings { margin-left: var(--sideb
 .manager-page-title span { color: #82B8F4; }
 .manager-page-desc { margin: 0; color: var(--text-secondary); font-size: 9px; }
 
-.manager-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 20px; }
-.manager-stat-card { padding: 13px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-white); box-shadow: 0 7px 20px rgba(0,0,0,.12); }
-.manager-stat-card:hover { border-color: rgba(38,132,255,.3); box-shadow: 0 11px 24px rgba(0,0,0,.2); }
-.manager-stat-icon { display: grid; width: 32px; height: 32px; place-items: center; margin-bottom: 8px; border: 1px solid rgba(38,132,255,.2); border-radius: 8px; background: rgba(38,132,255,.08); color: #7EB5F4; }
-.manager-stat-icon svg { width: 16px; height: 16px; }
-.manager-stat-value { display: block; color: var(--text-primary); font-size: 20px; font-weight: 600; line-height: 1.2; margin-bottom: 4px; }
-.manager-stat-label { display: block; color: var(--text-secondary); font-size: 7px; font-weight: 500; }
-.manager-stat-sub { display: block; color: var(--text-secondary); font-size: 6px; margin-top: 6px; }
-
 .manager-filter-bar { display: flex; align-items: center; gap: 10px; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 9px; background: rgba(0,0,0,.03); }
 .manager-filter-label { color: var(--text-secondary); font-size: 7px; font-weight: 600; white-space: nowrap; }
 .manager-filter-input, .manager-filter-select { flex: 1; min-height: 32px; padding: 0 9px; border: 1px solid var(--border-color); border-radius: 5px; outline: 0; background: var(--bg-white); color: var(--text-primary); font-size: 7px; cursor: pointer; transition: border-color 160ms ease; }
@@ -56,14 +47,9 @@ body.sidebar-collapsed .main-content.manager-bookings { margin-left: var(--sideb
 .manager-empty-state strong { color: var(--text-primary); font-size: 10px; margin-top: 8px; }
 .manager-empty-state p { color: var(--text-secondary); font-size: 7px; margin: 4px 0 0; max-width: 300px; }
 
-@media (max-width: 1200px) {
-    .manager-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 768px) {
     .main-content.manager-bookings { padding: 18px 14px 28px; }
     .manager-page-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
-    .manager-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .manager-filter-bar { flex-wrap: wrap; gap: 8px; }
     .manager-filter-input, .manager-filter-select { flex: 1 1 150px; }
 }

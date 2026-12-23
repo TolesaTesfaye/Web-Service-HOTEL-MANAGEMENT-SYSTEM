@@ -85,48 +85,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Create an account — HMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/auth.css">
     <script src="../assets/js/auth.js" defer></script>
-    <script src="../assets/js/theme-toggle.js" defer></script>
 </head>
 <body>
     <main class="auth-page">
-        <section class="auth-shell register-shell" aria-label="Create a HMS account">
-            <aside class="brand-panel" aria-labelledby="brand-heading">
-                <div class="brand-image" aria-hidden="true"></div>
-                <div class="brand-overlay" aria-hidden="true"></div>
+        <div class="auth-shell register-shell">
+            <aside class="brand-panel">
                 <a class="brand-lockup" href="../index.php" aria-label="HMS home">
                     <span class="brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" fill="none"><path d="M5 25V12.5L16 5l11 7.5V25H5Z"/><path d="M11 25v-7h10v7M11 13h.01M16 13h.01M21 13h.01"/></svg>
+                        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="8" y="12" width="32" height="28" rx="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M24 12V6M18 12V6M30 12V6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M8 20h32" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M18 28h-6v8M24 28h-2v8M30 28h6v8" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M24 15L18 20l6 5l6-5-6-5Z" fill="currentColor" opacity="0.8"/>
+                        </svg>
                     </span>
                     <span class="brand-name"><strong>HMS</strong><small>HOTEL MANAGEMENT</small></span>
                 </a>
 
                 <div class="brand-content">
-                    <span class="brand-kicker"><i></i> YOUR NEXT STAY STARTS HERE</span>
-                    <h1 id="brand-heading">Make room for<br><span>better stays.</span></h1>
-                    <p>Create an account to discover hotels, reserve a room and keep your upcoming stays close at hand.</p>
+                    <span class="brand-kicker"><i></i> PREMIUM HOTEL MANAGEMENT</span>
+                    <h1>Run your hotel<br><span>beautifully.</span></h1>
+                    <p>Manage properties, rooms, reservations, and guest operations from one elegant workspace.</p>
                     <ul class="feature-list">
                         <li>
-                            <span class="feature-icon feature-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7M8 10h.01M12 10h.01M16 10h.01"/></svg></span>
-                            <span><strong>Discover hotel stays</strong><small>Explore properties and room options</small></span>
+                            <span class="feature-icon feature-blue"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span>
+                            <span><strong>Live operations</strong><small>Rooms, bookings and availability in one view.</small></span>
                         </li>
                         <li>
-                            <span class="feature-icon feature-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/></svg></span>
-                            <span><strong>Keep reservations together</strong><small>Review your bookings in one place</small></span>
+                            <span class="feature-icon feature-gold"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+                            <span><strong>API-ready platform</strong><small>Connect tourism services through REST endpoints.</small></span>
                         </li>
                         <li>
-                            <span class="feature-icon feature-green" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18"/></svg></span>
-                            <span><strong>Simple customer access</strong><small>New accounts start with customer access</small></span>
+                            <span class="feature-icon feature-green"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                            <span><strong>Guest-focused workflows</strong><small>Keep reservations and hotel activity organized.</small></span>
                         </li>
                     </ul>
                 </div>
-                <div class="brand-footer"><span>THOUGHTFULLY MADE FOR HOSPITALITY</span><span class="brand-footer-line"></span><span>EST. HMS</span></div>
+
+                <div class="brand-footer"><span class="brand-footer-line"></span><span>SECURE HMS WORKSPACE</span></div>
             </aside>
 
             <section class="form-panel register-panel" aria-labelledby="register-heading">
-                <div class="form-panel-top"><span class="secure-label"><span class="secure-dot"></span> CREATE YOUR ACCOUNT</span><a class="top-home-link" href="../index.php"><span aria-hidden="true">←</span> Homepage</a></div>
                 <div class="form-content">
                     <div class="form-emblem" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>
@@ -210,7 +213,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <div class="form-panel-footer"><span>© <?php echo date('Y'); ?> HMS</span><span>YOUR HOSPITALITY, IN GOOD HANDS</span></div>
             </section>
-        </section>
+        </div>
     </main>
 </body>
 </html>

@@ -83,7 +83,7 @@ include_once '../components/ui/stat-card.php';
 ?>
 
 <!-- Main Content -->
-<main class="main-content">
+<main class="main-content manager-rooms" id="main-content">
     
     <!-- Flash Messages -->
     <?php if ($flash && isset($flash['message']) && $flash['message']): ?>

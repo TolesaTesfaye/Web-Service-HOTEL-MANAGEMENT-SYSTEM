@@ -121,6 +121,44 @@ $currentPage = basename($_SERVER['PHP_SELF'], '.php');
                 <span class="sidebar-nav-text">Calendar</span>
             </a>
         </div>
+
+        <!-- Developer Section -->
+        <div class="sidebar-nav-section">
+            <div class="sidebar-nav-title">Developer</div>
+
+            <a href="../api/index.php" class="sidebar-nav-item" target="_blank" rel="noopener">
+                <span class="sidebar-nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                </span>
+                <span class="sidebar-nav-text">API Documentation</span>
+            </a>
+
+            <a href="../index.php#integration" class="sidebar-nav-item">
+                <span class="sidebar-nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                </span>
+                <span class="sidebar-nav-text">REST API</span>
+            </a>
+
+            <a href="../testing/api-tester.html" class="sidebar-nav-item" target="_blank" rel="noopener">
+                <span class="sidebar-nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 3h6"></path>
+                        <path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"></path>
+                        <path d="M7.5 15h9"></path>
+                    </svg>
+                </span>
+                <span class="sidebar-nav-text">API Testing</span>
+            </a>
+        </div>
     </nav>
 
     <!-- Sidebar Footer -->

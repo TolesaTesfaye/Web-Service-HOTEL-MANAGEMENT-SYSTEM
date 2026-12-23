@@ -196,7 +196,7 @@ include_once '../components/layout/manager-sidebar.php';
 include_once '../components/layout/manager-topbar.php';
 ?>
 
-<main class="main-content admin-dashboard manager-dashboard" id="main-content">
+<main class="main-content manager-dashboard" id="main-content">
     <?php if ($noHotel): ?>
         <section class="manager-no-hotel"><span class="manager-empty-icon"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></span><span class="dashboard-eyebrow"><i></i> HOTEL ASSIGNMENT</span><h1>No hotel assigned yet.</h1><p>Your manager account isn’t linked to a property. Please ask an administrator to assign a hotel to your account.</p><a href="../auth/logout.php" class="manager-dashboard-link">Sign out <span aria-hidden="true">↗</span></a></section>
     <?php else: ?>

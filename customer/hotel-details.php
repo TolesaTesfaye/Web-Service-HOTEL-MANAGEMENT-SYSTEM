@@ -134,6 +134,9 @@ $hotelContactEmail = $hotel['email'] ?? '';
                 <?php if ($isCustomer): ?>
                     <a class="hotel-nav-link" href="bookings.php">My bookings</a>
                     <a class="hotel-nav-link" href="profile.php">Profile</a>
+                    <a class="hotel-nav-link" href="../api/index.php" target="_blank" rel="noopener">API Documentation</a>
+                    <a class="hotel-nav-link" href="../index.php#integration">REST API</a>
+                    <a class="hotel-nav-link" href="../testing/api-tester.html" target="_blank" rel="noopener">API Testing</a>
                     <a class="hotel-nav-account" href="../auth/logout.php">Log out <span aria-hidden="true">↗</span></a>
                 <?php elseif ($dashboardUrl !== null): ?>
                     <a class="hotel-nav-link" href="<?php echo htmlspecialchars($dashboardUrl, ENT_QUOTES, 'UTF-8'); ?>">Dashboard</a>

@@ -23,25 +23,24 @@ function renderStatCard($args) {
     $trend = $args['trend'] ?? null;
     $variant = $args['variant'] ?? 'primary';
     
-    $variantClass = 'stat-card-' . $variant;
     ?>
     
-    <div class="stat-card <?php echo $variantClass; ?>">
-        <div class="stat-card-icon">
+    <div class="stat-card stat-card-<?php echo $variant; ?>">
+        <span class="stat-card-icon">
             <?php echo $icon; ?>
-        </div>
+        </span>
         <div class="stat-card-content">
-            <div class="stat-card-label"><?php echo htmlspecialchars($label); ?></div>
-            <div class="stat-card-value"><?php echo $value; ?></div>
-            <?php if ($sublabel): ?>
-                <div class="stat-card-sublabel"><?php echo htmlspecialchars($sublabel); ?></div>
-            <?php endif; ?>
-            <?php if ($trend): ?>
-                <div class="stat-card-trend <?php echo strpos($trend, '+') === 0 ? 'positive' : 'negative'; ?>">
-                    <?php echo htmlspecialchars($trend); ?>
-                </div>
-            <?php endif; ?>
+            <span class="stat-card-label"><?php echo htmlspecialchars($label); ?></span>
+            <strong class="stat-card-value"><?php echo $value; ?></strong>
         </div>
+        <?php if ($sublabel): ?>
+            <small class="stat-card-sublabel"><?php echo htmlspecialchars($sublabel); ?></small>
+        <?php endif; ?>
+        <?php if ($trend): ?>
+            <div class="stat-card-trend <?php echo strpos($trend, '+') === 0 ? 'positive' : 'negative'; ?>">
+                <?php echo htmlspecialchars($trend); ?>
+            </div>
+        <?php endif; ?>
     </div>
     
     <?php

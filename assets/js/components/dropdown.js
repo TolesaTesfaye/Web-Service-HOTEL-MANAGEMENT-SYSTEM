@@ -73,7 +73,9 @@ class Dropdown {
      * Open dropdown
      */
     open(dropdown) {
+        const menu = dropdown.querySelector('.dropdown-menu');
         dropdown.classList.add('active');
+        menu?.classList.add('active');
         this.activeDropdown = dropdown;
         
         // Emit custom event
@@ -86,7 +88,9 @@ class Dropdown {
      * Close dropdown
      */
     close(dropdown) {
+        const menu = dropdown.querySelector('.dropdown-menu');
         dropdown.classList.remove('active');
+        menu?.classList.remove('active');
         if (this.activeDropdown === dropdown) {
             this.activeDropdown = null;
         }

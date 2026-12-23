@@ -63,7 +63,7 @@ include_once '../components/layout/manager-topbar.php';
 ?>
 
 <!-- Main Content -->
-<main class="main-content">
+<main class="main-content manager-hotel-info" id="main-content">
     
     <!-- Page Header -->
     <div class="page-header">

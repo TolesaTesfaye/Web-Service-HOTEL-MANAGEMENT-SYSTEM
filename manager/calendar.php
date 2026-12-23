@@ -244,7 +244,7 @@ include_once '../components/layout/manager-topbar.php';
 </style>
 
 <!-- Main Content -->
-<main class="main-content">
+<main class="main-content" id="main-content">
     
     <!-- Page Header -->
     <div class="page-header">

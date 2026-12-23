@@ -66,6 +66,27 @@ function formatStat($value) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/hms-homepage.css">
+    <style>
+        .hero-foreground-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .foreground-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.6);
+        }
+        .hero-text {
+            position: relative;
+            z-index: 2;
+        }
+    </style>
     <script src="assets/js/hms-homepage.js" defer></script>
 </head>
 <body>
@@ -99,8 +120,6 @@ function formatStat($value) {
                     <li><a href="#home">Home</a></li>
                     <li><a href="#features">Features</a></li>
                     <li><a href="#how-it-works">How It Works</a></li>
-                    <li><a href="#integration">REST API</a></li>
-                    <li><a href="testing/api-tester.html">API Testing</a></li>
                 </ul>
 
                 <div class="nav-auth">
@@ -133,7 +152,7 @@ function formatStat($value) {
             <div class="hero-overlay"></div>
             <img src="https://images.unsplash.com/photo-1631049307038-da5ec5d128c2?auto=format&fit=crop&w=1600&q=80" alt="Luxury Hotel Lobby" class="hero-image">
         </div>
-        <div class="container hero-content">
+        <div class="container">
             <div class="hero-text">
                 <h1 class="hero-title">Hotel Management<br><span class="highlight">Simplified</span></h1>
                 <p class="hero-subtitle">Manage hotels, rooms, and reservations from one powerful platform. Integrate seamlessly with the tourism ecosystem using our REST API.</p>
@@ -151,29 +170,16 @@ function formatStat($value) {
                     <span>REST API Ready • Fully Featured • Production Ready</span>
                 </div>
             </div>
-            <div class="hero-visual">
+
+            <div class="hero-visual hero-side-image">
                 <div class="dashboard-preview">
                     <div class="preview-header">
                         <span class="preview-dot"></span>
                         <span class="preview-dot"></span>
                         <span class="preview-dot"></span>
+                        <span class="preview-title">HMS Dashboard</span>
                     </div>
-                    <div class="preview-content">
-                        <div class="stat-preview">
-                            <div class="stat-item">
-                                <span class="stat-label">Hotels</span>
-                                <span class="stat-value"><?php echo htmlspecialchars(formatStat($platformStats['hotels']), ENT_QUOTES, 'UTF-8'); ?></span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-label">Rooms</span>
-                                <span class="stat-value"><?php echo htmlspecialchars(formatStat($platformStats['rooms']), ENT_QUOTES, 'UTF-8'); ?></span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-label">Reservations</span>
-                                <span class="stat-value"><?php echo htmlspecialchars(formatStat($platformStats['reservations']), ENT_QUOTES, 'UTF-8'); ?></span>
-                            </div>
-                        </div>
-                    </div>
+                    <img src="assets/images/hotels/Screenshot%202026-12-15%20172823.png" alt="Hotel management dashboard screenshot" loading="lazy">
                 </div>
             </div>
         </div>
@@ -279,35 +285,37 @@ function formatStat($value) {
             
             <div class="workflow-steps">
                 <div class="workflow-step">
-                    <div class="step-number">1</div>
-                    <div class="step-icon">👤</div>
-                    <h3>Register & Login</h3>
+                    <div class="step-top">
+                        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                        <div class="step-number">01</div>
+                    </div>
+                    <h3>Register &amp; Login</h3>
                     <p>Create your account and log in with your designated role (Admin, Manager, or Customer).</p>
                 </div>
 
-                <div class="step-arrow">→</div>
-
                 <div class="workflow-step">
-                    <div class="step-number">2</div>
-                    <div class="step-icon">🏨</div>
+                    <div class="step-top">
+                        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-7h6v7"/><path d="M9 11h.01M15 11h.01"/></svg></div>
+                        <div class="step-number">02</div>
+                    </div>
                     <h3>Setup Hotels</h3>
                     <p>Add your hotel properties, configure rooms, amenities, and pricing details.</p>
                 </div>
 
-                <div class="step-arrow">→</div>
-
                 <div class="workflow-step">
-                    <div class="step-number">3</div>
-                    <div class="step-icon">🔗</div>
+                    <div class="step-top">
+                        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+                        <div class="step-number">03</div>
+                    </div>
                     <h3>Enable API</h3>
                     <p>Expose your hotel services through REST API for integration with other systems.</p>
                 </div>
 
-                <div class="step-arrow">→</div>
-
                 <div class="workflow-step">
-                    <div class="step-number">4</div>
-                    <div class="step-icon">🌐</div>
+                    <div class="step-top">
+                        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4"/><path d="m8.6 13.5 6.8 4"/></svg></div>
+                        <div class="step-number">04</div>
+                    </div>
                     <h3>Connect Services</h3>
                     <p>Integrate with tour management, restaurant, and taxi services seamlessly.</p>
                 </div>
@@ -370,57 +378,42 @@ function formatStat($value) {
                 </div>
                 <p>REST API endpoints available for integration</p>
             </div>
-
-            <div class="integration-buttons">
-                <a href="api/index.php" class="btn btn-primary">API Documentation</a>
-                <a href="testing/api-tester.html" class="btn btn-outline">Test API</a>
-            </div>
         </div>
     </section>
 
-    <!-- User Roles Section -->
-    <section class="user-roles" id="roles">
+    <!-- Why Choose HMS Section -->
+    <section class="why-section" id="why-hms">
         <div class="container">
-            <h2 class="section-title">User Roles</h2>
-            <p class="section-subtitle">Different access levels for different responsibilities</p>
-            
-            <div class="roles-grid">
-                <div class="role-card">
-                    <div class="role-icon">👑</div>
-                    <h3>Admin</h3>
-                    <p class="role-desc">Full platform control</p>
-                    <ul class="role-features">
-                        <li>✓ Manage all users</li>
-                        <li>✓ Manage all hotels</li>
-                        <li>✓ System statistics</li>
-                        <li>✓ Platform configuration</li>
-                    </ul>
-                </div>
+            <div class="why-heading">
+                <span class="why-kicker">WHY HMS</span>
+                <h2 class="section-title">Built for modern hospitality operations</h2>
+                <p class="section-subtitle">One platform for hotel teams, guests, and connected tourism services.</p>
+            </div>
 
-                <div class="role-card featured">
-                    <div class="featured-badge">Popular</div>
-                    <div class="role-icon">🎯</div>
-                    <h3>Manager</h3>
-                    <p class="role-desc">Hotel operations control</p>
-                    <ul class="role-features">
-                        <li>✓ Manage hotels & rooms</li>
-                        <li>✓ Handle reservations</li>
-                        <li>✓ Monitor availability</li>
-                        <li>✓ View analytics</li>
-                    </ul>
-                </div>
+            <div class="why-grid">
+                <article class="why-card">
+                    <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+                    <h3>Secure by design</h3>
+                    <p>Role-based access keeps hotel data controlled across admin, manager, and customer workflows.</p>
+                </article>
 
-                <div class="role-card">
-                    <div class="role-icon">👤</div>
-                    <h3>Customer</h3>
-                    <p class="role-desc">Guest self-service</p>
-                    <ul class="role-features">
-                        <li>✓ Browse hotels</li>
-                        <li>✓ Search & filter rooms</li>
-                        <li>✓ Make reservations</li>
-                        <li>✓ View bookings</li>
-                    </ul>
-                </div>
+                <article class="why-card">
+                    <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></div>
+                    <h3>Real-time operations</h3>
+                    <p>Monitor rooms, bookings, availability, and hotel activity from one live dashboard.</p>
+                </article>
+
+                <article class="why-card">
+                    <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+                    <h3>API-first platform</h3>
+                    <p>Expose hotel inventory and reservations through REST endpoints for partner services.</p>
+                </article>
+
+                <article class="why-card">
+                    <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-7h6v7"/></svg></div>
+                    <h3>Built for hotels</h3>
+                    <p>Manage properties, rates, guests, and reservations in one focused hospitality workflow.</p>
+                </article>
             </div>
         </div>
     </section>
@@ -466,15 +459,6 @@ function formatStat($value) {
                     <li><a href="#features">Features</a></li>
                     <li><a href="#how-it-works">How It Works</a></li>
                     <li><a href="#integration">Integration</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-section">
-                <h4>Developer</h4>
-                <ul>
-                    <li><a href="api/index.php">API Documentation</a></li>
-                    <li><a href="testing/api-tester.html">API Testing</a></li>
-                    <li><a href="#integration">Integrations</a></li>
                 </ul>
             </div>
 

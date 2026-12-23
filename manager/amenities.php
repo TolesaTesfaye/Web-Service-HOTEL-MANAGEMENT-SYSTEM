@@ -76,7 +76,7 @@ include_once '../components/layout/manager-topbar.php';
 ?>
 
 <!-- Main Content -->
-<main class="main-content">
+<main class="main-content manager-amenities" id="main-content">
     
     <!-- Flash Messages -->
     <?php if ($flash && isset($flash['message']) && $flash['message']): ?>
